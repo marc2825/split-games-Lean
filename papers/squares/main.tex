@@ -1,0 +1,1535 @@
+% Main document for Overleaf. Compile with pdfLaTeX, XeLaTeX, or Tectonic.
+\documentclass[11pt,a4paper,reqno]{amsart}
+
+\usepackage[margin=28mm,headheight=14pt,headsep=7mm]{geometry}
+\usepackage{amssymb,booktabs,array,enumitem,needspace,tikz}
+\usetikzlibrary{decorations.pathreplacing}
+\usepackage[hidelinks]{hyperref}
+
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\sq}{\square}
+\newcommand{\xor}{\mathbin{\oplus}}
+
+\emergencystretch=1.5em
+\allowdisplaybreaks[1]
+\widowpenalty=10000
+\clubpenalty=10000
+
+\title[Greedy $K$-sum-free sets]{Greedy $K$-sum-free sets:\\
+  a classification of the two-square model}
+
+\hypersetup{
+  pdfauthor={Masahiro Kono},
+  pdftitle={Greedy K-sum-free sets: a classification of the two-square model},
+  pdfkeywords={greedy sequences, K-sum-free sets, sumsets, periodicity, additive number theory}
+}
+
+\author{Masahiro Kono}
+\address{The University of Tokyo, Tokyo, Japan}
+\email{marckono2825@g.ecc.u-tokyo.ac.jp}
+\email{marckono2825@gmail.com}
+\date{Version 1.0.0, December 2026}
+
+\subjclass[2020]{Primary 11B75; Secondary 11B13, 91A46}
+\keywords{greedy sequences, $K$-sum-free sets, sumsets, periodicity, additive number theory}
+
+\begin{document}
+
+\begin{abstract}
+Fix a finite nonempty set $K$ of integers at least two.
+Starting at an integer $a\ge2$, accept each integer that is not a sum of $k$ earlier accepted terms
+for any $k\in K$, allowing repetitions.
+We classify the thresholds for which the resulting set has a periodic representation by two
+lattice squares with prescribed separation inequalities. The first row of the representation
+determines all its parameters. If $3\notin K$, these thresholds form a single integer
+interval, possibly empty or unbounded. Gaps between consecutive lengths determine its lower
+endpoint, and modular collisions determine its upper endpoint. For fixed $K$ in this case,
+the least period at every threshold in this interval is given by a quadratic polynomial in $a$.
+Membership in the interval is constant from $\max(2,\lceil\max K/4\rceil)$ onward,
+a sharp bound for infinitely many $K$. For one of the three possible row spacings we also
+determine the largest attainable $\max K$ for fixed $a$ and $|K|$.
+If $3\in K$, an explicit bound reduces the classification to finitely many tests.
+We also characterize a two-interval pattern of linear period when $2\in K$ and $3,4\notin K$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{Greedy sets and periodicity}\label{subsec:motivation}
+
+Fix a finite nonempty set $K\subseteq\Z_{\ge2}$, put $t=\max K$, and let $a\ge2$ be an integer.
+Starting at $a$, accept an integer unless it equals a sum of $k$ previously accepted terms for some
+$k\in K$; we call $k$ the \emph{length} of such a sum. Terms may repeat. We write
+$kS=\{s_1+\cdots+s_k:s_i\in S\}$ for the $k$-fold sumset and $q\Z_{\ge0}$ for the nonnegative
+multiples of $q$. All intervals are integer intervals. The resulting greedy $K$-sum-free set
+$W_K(a)$ satisfies
+\begin{equation}\label{eq:def-WK}
+  n\in W_K(a) \quad\Longleftrightarrow\quad n\ge a \quad\text{and}\quad n\notin \bigcup_{k\in K}
+  k\,W_K(a).
+\end{equation}
+Each summand is positive and strictly smaller than the sum, so this recursion determines $W_K(a)$
+uniquely.
+
+The simplest examples are periodic. For $K=\{k\}$, put $Q=(k^2-1)a-(k-1)$. Then
+\[
+ W_{\{k\}}(a)=[a,ka-1]+Q\Z_{\ge0},
+\]
+since the sums of $k$ terms from the first interval fill $[ka,a+Q-1]$, which is exactly the
+complement of $[a,ka-1]$ in the period $[a,a+Q-1]$. Here the least period grows
+linearly with $a$. We study a two-dimensional pattern for which the least period grows
+quadratically.
+
+Calkin and Finch~\cite{CF} studied periodicity for ordinary sum-free sets, where equal summands are
+allowed. The related greedy sequences of van Berkel and Bosma~\cite{vBB1} and Shtrezi~\cite{Sh} use
+distinct summands. This difference matters already at $2a$, which is excluded here if $2\in K$. A
+density theorem of \L uczak and Schoen~\cite{LS} concerns $k$-sum-free sets of upper density greater
+than $1/(k+1)$. The models in Theorem~\ref{thm:main}(b) have density below this bound even for
+$k=t$.
+
+The recursion also occurs in heap games. In the opponent-splits game without discards, let $u$ be
+the minimum part size and $a\ge u\min K$ the playability threshold. Then $W_K(a)$ is the set of
+winning single heaps~\cite{games}. We return to this connection in Example~\ref{ex:game-period}.
+
+\subsection{From an initial pattern to two squares}\label{subsec:origin}
+
+Suppose $2,4\in K$ and $3\notin K$. The first accepted interval is $I=[a,2a-1]$. Its pair sums stop
+at $4a-2$ and its four-term sums start at $4a$, so the next accepted integer is the isolated point
+$p=4a-1$. In some cases a second isolated point $g$ is followed by the translate
+$(I\cup\{g\})+D$, where $D=g+a$. This pattern can fail. For $K=\{2,4,9\}$ and
+$a=2$, the first accepted integers are $2,3,7,17$, yet $I+D=\{21,22\}\subset9I$. Our question is
+when the initial pattern extends to the periodic model defined below.
+
+More precisely, set $L=a-1$. A triple $(M,D,H)$ of positive integers is called \emph{admissible} for
+$a$ if, setting $C=D-H$,
+\begin{equation}\label{eq:admissible}
+  L+2 \le C, \qquad C+2 \le H, \qquad 2(H+D+L) < M.
+\end{equation}
+Put $P = LM + H$, and consider the group homomorphism $\pi : \Z^2\to\Z/P\Z$ defined by
+\[
+  \pi(x,s) = (s-x)M + x = sM - x(M-1) \pmod{P}.
+\]
+Because $\pi(1,1)=1$, the map $\pi$ is surjective, and its kernel is generated by the two vectors
+$(M,M-1)$ and $(H,L+H)$, whose determinant is $M(L+H)-(M-1)H = LM+H = P$. Let $\sq=[0,L]^2$ be the
+$a\times a$ lattice square. The \emph{two-square set} associated with an admissible triple $(M,D,H)$
+is
+\begin{equation}\label{eq:def-V}
+  V = V(a;M,D,H) = \bigl\{\,n\ge a : n\bmod P \in a + \bigl(\pi(\sq)\cup\pi(\sq+(D,D))\bigr)\,\bigr\},
+\end{equation}
+that is, the set of integers $n\ge a$ congruent modulo $P$ to
+\begin{equation}\label{eq:two-square-form}
+  a + (s-x)M + x + \sigma D, \qquad 0\le s,x\le L, \quad \sigma\in\{0,1\}.
+\end{equation}
+We prove in Section~\ref{sec:tests} that these are $2a^2$ distinct residues in $4a-2$ cyclic runs
+and that $P$ is the least eventual period. The density is therefore $2a^2/P$.
+
+For any finite nonempty set $K\subseteq\Z_{\ge 2}$, define
+\[
+  \mathcal{A}(K) = \bigl\{\,a\ge 2 : W_K(a) = V(a;M,D,H) \text{ for some admissible triple }
+  (M,D,H)\,\bigr\}.
+\]
+Other periodic patterns occur outside this model (Proposition~\ref{prop:two-intervals}).
+
+\subsection{The classification}\label{subsec:main}
+
+\begin{theorem}[Classification of the two-square model]\label{thm:main}
+Let $K\subseteq\Z_{\ge 2}$ be finite and nonempty, and put $t=\max K$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+  \item If $3\in K$, then $\mathcal A(K)\subseteq[2,\lfloor(t-3)/2\rfloor]$.
+    Proposition~\ref{prop:recovery} gives the only possible triple for each $a$ in this range.
+    Admissibility and the finite tests in Section~\ref{sec:tests} decide membership.
+  \item Suppose $3\notin K$. Then an integer $a\ge 2$ belongs to $\mathcal{A}(K)$ if and only if all
+    three of the following conditions hold:
+  \begin{enumerate}[label=\textup{\arabic*.},leftmargin=1.8em]
+    \item \emph{Required lengths and row-spacing branch.} We have $t\ge 7$, $\{2,4,5\}\subseteq K$,
+      and $t-1\notin K$. Define the pair $(m,d)$ by Table~\ref{tab:branches}.
+    \item \emph{Gap condition.} For every consecutive pair $k<k'$ in $K$ with $k\ge 5$, setting
+      $\chi_k=\ind_{k-1\in K}$, we have
+    \begin{equation}\label{eq:gap-test}
+      (4k - 6 + 2\chi_k - k')\,a \ge k - 1 - \chi_k.
+    \end{equation}
+    \item \emph{Collision condition.} For every $k\in K$, we have
+    \begin{equation}\label{eq:coll-test}
+      (a-1)B_k < w + z,
+    \end{equation}
+    where $w=\bigl\lceil(k-3)/(m+d)\bigr\rceil$, $z\in\{0,1\}$ is the unique residue satisfying
+    $z\equiv (m+d)w+1-k\pmod{2}$, and
+    \[
+      B_k = \frac{k+1-(m-d)w-3z}{2} \in \Z.
+    \]
+  \end{enumerate}
+  Whenever $3\notin K$ and conditions~\textup{1--3} hold, the admissible triple $(M,D,H)$ with
+  $W_K(a)=V(a;M,D,H)$ is unique and is given by
+  \begin{equation}\label{eq:unique-params}
+    g = (4t-6)a - (t-1), \qquad H = g-2a+1, \qquad D = g+a, \qquad M = mg+da+1.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{The three row-spacing branches in Theorem~\ref{thm:main}(b).}\label{tab:branches}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Condition on $K$ & $7\notin K$ & $7\in K,\;\{6,8\}\cap K=\emptyset$ & $7\in K,\;\{6,8\}\cap K\ne\emptyset$ \\
+\midrule
+$(m,d)$ & $(6,0)$ & $(6,1)$ & $(7,-1)$ \\
+Row spacing $M$ & $6g+1$ & $6g+a+1$ & $7g-a+1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The numerator defining $B_k$ is even because $m-d\equiv m+d\pmod2$ and $z\equiv(m+d)w+1-k\pmod2$.
+
+For $3\notin K$, the theorem shows that $\mathcal A(K)$ is a single integer interval, possibly empty
+or unbounded. Indeed, the right side of~\eqref{eq:gap-test} is positive, so each gap either rules
+out every threshold or gives a lower bound. In~\eqref{eq:coll-test}, $w+z\ge1$ even at $k=2$, where
+$(w,z,B_2)=(0,1,0)$. Thus each $B_k>0$ gives the upper bound $a\le\lceil(w+z)/B_k\rceil$, and
+$B_k\le0$ gives no restriction. A single pass over the sorted lengths suffices to compute both
+endpoints.
+
+\begin{example}\label{ex:endpoints}
+For $K=\{2,4,5,10,31\}$ the branch is $(6,0)$. The last gap gives $3a\ge9$ and the last length gives
+$(w,z,B_{31})=(5,0,1)$, so $a-1<5$. All other tests hold for $a\ge2$, giving $\mathcal A(K)=[3,5]$.
+Replacing $31$ by $32$ changes the last gap to $2a\ge9$ and gives $B_{32}=0$. The interval becomes
+$[5,\infty)$.
+\end{example}
+
+The proof has three parts. The first row forces a candidate triple (Sections~\ref{sec:row}
+and~\ref{sec:spacing}). An interval covering argument covers every hole by permitted sums and
+completes the determination of $M$ (Section~\ref{sec:coverage}). Finally, a modular calculation
+decides which sums hit the proposed set itself (Section~\ref{sec:collisions}).
+Sections~\ref{sec:stability}--\ref{sec:applications} give the sharp stabilization bound, an extremal
+construction, and two explicit classifications. Proposition~\ref{prop:two-intervals} returns to
+linear periods for a family outside the two-square model.
+
+\section{Geometry of the two-square model and exact criteria}\label{sec:tests}
+
+Throughout this section, fix $a\ge 2$, set $L=a-1$, and let $(M,D,H)$ be an admissible triple for
+$a$, with $C=D-H$, $P=LM+H$, $V=V(a;M,D,H)$ as in~\eqref{eq:def-V}, and $\overline{V}=V\bmod
+P\subseteq\Z/P\Z$.
+
+Every integer $n\in[a,a+P-1]$ has a unique representation
+\[
+  n = a + iM + e, \qquad 0\le i\le L,
+\]
+where $0\le e<M$ if $i<L$ and $0\le e<H$ if $i=L$. We call $i$ the \emph{row} and $e$ the
+\emph{offset} of $n$, and we put $z_i = L-i$.
+
+\begin{lemma}[Row decomposition and run count]\label{lem:rows}
+An integer $n=a+iM+e\in[a,a+P-1]$ belongs to $V$ if and only if one of the following holds:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item $i<L$ and
+  \begin{equation}\label{eq:rows}
+    e \in [0,z_i] \cup [H+z_i,\, H+L] \cup [D,\, D+z_i] \cup [H+D+z_i,\, H+D+L];
+  \end{equation}
+  \item $i=0$ and $e=C$;
+  \item $i=L$ and $e=0$.
+\end{enumerate}
+The four intervals in~\eqref{eq:rows} occur in the indicated order and are pairwise nonadjacent. For
+$i=0$ the point $C$ lies between the first two, adjacent to neither. The $2a^2$ triples
+$(x,s,\sigma)$ give distinct residues, forming $4a-2$ runs both in the first period and cyclically.
+\end{lemma}
+
+\begin{proof}
+For $(x,s,\sigma)\in[0,L]^2\times\{0,1\}$, let $q(x,s,\sigma) = a+(s-x)M+x+\sigma D$.
+\begin{itemize}[leftmargin=2em]
+  \item If $0\le s-x = i < L$, then $x$ ranges over $[0,L-i]=[0,z_i]$, placing $q(x,s,\sigma)$ in
+    row $i$ with offset $x+\sigma D\in[0,z_i]\cup[D,D+z_i]$.
+  \item If $s-x=L$, then $(x,s)=(0,L)$. For $\sigma=0$ we obtain $q(0,L,0)=a+LM$, giving~(iii). For
+    $\sigma=1$ we obtain $q(0,L,1)=a+LM+D=a+P+C$, whose representative in $[a,a+P-1]$ is $a+C$,
+    giving~(ii).
+  \item If $s-x<0$, put $i=L+s-x\in[0,L-1]$. Then $q(x,s,\sigma)+P = a+iM+H+x+\sigma D$, and as
+    $s=x-z_i$ ranges over $[0,L-z_i]$, $x$ ranges over $[z_i,L]$, giving offsets $H+x+\sigma
+    D\in[H+z_i,H+L]\cup[H+D+z_i,H+D+L]$.
+\end{itemize}
+The separation follows from $z_i\le L\le C-2$, $C\le H-2$, $H+L\le D-2$ and $H+D+L<M-1$. Each point
+in a listed interval determines $x$ and therefore $s$ and $\sigma$. The four intervals contribute
+$2(z_i+1)+2(L-z_i+1)=2a+2$ points per full row. Adding the two exceptional points gives
+$(a-1)(2a+2)+2=2a^2$. The run count is $5+4(a-2)+1=4a-2$, with no merging across rows or periods.
+\end{proof}
+
+Figure~\ref{fig:twosquare} shows how the diagonals of the square give the runs in each row.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=stealth, font=\footnotesize]
+  % === TOP ROW: Panel (a) on left + auto-sized mapping box on right ===
+  \begin{scope}[xshift=0.3cm, yshift=4.85cm]
+    \draw[->] (-0.22,0) -- (2.82,0) node[right] {$x$};
+    \draw[->] (0,-0.22) -- (0,2.78) node[above] {$s$};
+
+    % Shading for s-x >= 0 (upper triangle)
+    \fill[black!7] (0,0) -- (2.16,2.16) -- (0,2.16) -- cycle;
+
+    % Diagonal lines s - x = const (step 0.72)
+    \draw[thick, black!65] (0,0) -- (2.16,2.16);
+    \draw[thick, black!65] (0,0.72) -- (1.44,2.16);
+    \draw[thick, black!65] (0,1.44) -- (0.72,2.16);
+    \draw[thick, dashed, black!55] (0.72,0) -- (2.16,1.44);
+    \draw[thick, dashed, black!55] (1.44,0) -- (2.16,0.72);
+
+    % Lattice points
+    \foreach \ix in {0,1,2,3} {
+      \foreach \is in {0,1,2,3} {
+        \ifnum\is<\ix
+          \fill[white, draw=black, thick] (\ix*0.72,\is*0.72) circle (2.1pt);
+        \else
+          \fill[black] (\ix*0.72,\is*0.72) circle (2.1pt);
+        \fi
+      }
+    }
+
+    % Axis ticks
+    \foreach \k in {0,1,2,3} {
+      \node[below=3pt, font=\scriptsize] at (\k*0.72, 0) {$\k$};
+      \node[left=3pt, font=\scriptsize] at (0, \k*0.72) {$\k$};
+    }
+
+    % Diagonal annotations
+    \node[anchor=west, font=\scriptsize] at (2.26,2.16) {$i{=}0$};
+    \node[anchor=south, font=\scriptsize] at (1.48,2.24) {$i{=}1$};
+    \node[anchor=south, font=\scriptsize] at (0.78,2.24) {$i{=}2$};
+    \node[anchor=south east, font=\scriptsize] at (-0.08,2.28) {$(0,L)$};
+    \draw[->, thin, black!60] (-0.28,2.30) -- (-0.06,2.20);
+    \node[anchor=west, font=\scriptsize, black!70] at (2.26,1.44) {$i{=}2$};
+    \node[anchor=west, font=\scriptsize, black!70] at (2.26,0.72) {$i{=}1$};
+    \node[anchor=south west, font=\scriptsize, black!70] at (2.24,0.08) {$i{=}0$};
+
+    \node[below=15pt] at (1.20, 0) {(a) Lattice square $\sq=[0,L]^2$ ($L=3$)};
+  \end{scope}
+
+  % Auto-sized mapping legend box on top-right
+  \node[anchor=south west, draw=black!35, rounded corners=2pt, fill=black!2,
+        inner sep=6pt, text width=8.25cm, font=\scriptsize, align=left]
+        at (4.45, 4.78) {%
+    \textbf{Diagonal-to-row map} $(x,s,\sigma)\mapsto a+(s-x)M+x+\sigma D\pmod{P}$:\\[3pt]
+    $\bullet$\;\textbf{Upper triangle ($0\le s-x=i<L$, solid):} maps directly to the left runs $[0,L-i]$ and $[D,D+L-i]$ in row~$i$.\\[2.5pt]
+    $\circ$\;\textbf{Lower triangle ($s-x<0$, dashed):} wraps via $+P$ to the right runs $[H+L-i,H+L]$ and $[H+D+L-i,H+D+L]$ in row $i=L+s-x$.\\[2.5pt]
+    $\bullet$\;\textbf{Corner $(0,L)$:} gives row~$L$ ($\sigma=0$, offset $0$) and wraps via $LM+D=P+C$ to the isolated point $C$ in row~$0$ ($\sigma=1$).%
+  };
+
+  % === BOTTOM ROW: Panel (b) spanning full width ===
+  \begin{scope}[xshift=0.3cm, yshift=0.25cm]
+    % Vertical guide lines (unit step 0.36; total width 12.5cm)
+    \foreach \xpos in {0.0, 1.95, 2.82, 3.90, 4.95, 7.62, 8.70, 12.50} {
+      \draw[very thin, black!20] (\xpos, -0.05) -- (\xpos, 3.05);
+    }
+
+    % Baseline labels at top
+    \node[above=2pt, font=\scriptsize] at (0.00, 3.05) {$0$};
+    \node[above=2pt, font=\scriptsize] at (1.95, 3.05) {$C$};
+    \node[above=2pt, font=\scriptsize] at (2.82, 3.05) {$H$};
+    \node[above=2pt, font=\scriptsize] at (3.90, 3.05) {$H{+}L$};
+    \node[above=2pt, font=\scriptsize] at (4.95, 3.05) {$D$};
+    \node[above=2pt, font=\scriptsize] at (7.62, 3.05) {$H{+}D$};
+    \node[above=2pt, font=\scriptsize] at (8.70, 3.05) {$H{+}D{+}L$};
+    \node[above=2pt, font=\scriptsize] at (12.50, 3.05) {$M$};
+
+    % Row baselines
+    \foreach \row/\ypos in {0/2.65, 1/1.80, 2/0.95} {
+      \draw[black!45] (0.0, \ypos) -- (12.50, \ypos);
+      \node[left=4pt, font=\scriptsize] at (0.0, \ypos) {$i{=}\row$};
+    }
+    % Row L=3 stops at H
+    \draw[black!45] (0.0, 0.18) -- (2.82, 0.18);
+    \draw[thick] (2.82, 0.08) -- (2.82, 0.28);
+    \node[right=4pt, font=\scriptsize] at (2.82, 0.18) {$a+P$};
+    \node[left=4pt, font=\scriptsize] at (0.0, 0.18) {$i{=}3$};
+
+    % Row i=0: [0,3], C, H+3, [D,D+3], H+D+3 (step 0.36)
+    \draw[line width=2.3pt, black] (0.00, 2.65) -- (1.08, 2.65);
+    \draw[line width=2.3pt, black] (4.95, 2.65) -- (6.03, 2.65);
+    \foreach \x in {0.00,0.36,0.72,1.08, 1.95, 3.90, 4.95,5.31,5.67,6.03, 8.70} {
+      \fill[black] (\x, 2.65) circle (1.9pt);
+    }
+    \node[above=2.5pt, font=\scriptsize] at (1.95, 2.66) {$p$};
+    \node[above=2.5pt, font=\scriptsize] at (3.90, 2.66) {$g$};
+    \node[above=2.5pt, font=\scriptsize] at (8.70, 2.66) {$g+D$};
+
+    % Row i=1: [0,2], [H+2,H+3], [D,D+2], [H+D+2,H+D+3]
+    \draw[line width=2.3pt, black] (0.00, 1.80) -- (0.72, 1.80);
+    \draw[line width=2.3pt, black!70] (3.54, 1.80) -- (3.90, 1.80);
+    \draw[line width=2.3pt, black] (4.95, 1.80) -- (5.67, 1.80);
+    \draw[line width=2.3pt, black!70] (8.34, 1.80) -- (8.70, 1.80);
+    \foreach \x in {0.00,0.36,0.72, 3.54,3.90, 4.95,5.31,5.67, 8.34,8.70} {
+      \fill[black] (\x, 1.80) circle (1.8pt);
+    }
+
+    % Row i=2: [0,1], [H+1,H+3], [D,D+1], [H+D+1,H+D+3]
+    \draw[line width=2.3pt, black] (0.00, 0.95) -- (0.36, 0.95);
+    \draw[line width=2.3pt, black!70] (3.18, 0.95) -- (3.90, 0.95);
+    \draw[line width=2.3pt, black] (4.95, 0.95) -- (5.31, 0.95);
+    \draw[line width=2.3pt, black!70] (7.98, 0.95) -- (8.70, 0.95);
+    \foreach \x in {0.00,0.36, 3.18,3.54,3.90, 4.95,5.31, 7.98,8.34,8.70} {
+      \fill[black] (\x, 0.95) circle (1.8pt);
+    }
+
+    % Row i=3: {0}
+    \fill[black] (0.00, 0.18) circle (1.9pt);
+
+    % Hole annotations on row i=1
+    \draw[decorate, decoration={brace, mirror, amplitude=3.5pt}, black!75]
+      (0.84, 1.66) -- (3.42, 1.66) node[midway, below=3pt, font=\scriptsize] {Hole~1};
+    \draw[decorate, decoration={brace, mirror, amplitude=3.5pt}, black!75]
+      (3.98, 1.66) -- (4.87, 1.66) node[midway, below=3pt, font=\scriptsize] {Hole~2};
+    \draw[decorate, decoration={brace, mirror, amplitude=3.5pt}, black!75]
+      (5.79, 1.66) -- (8.22, 1.66) node[midway, below=3pt, font=\scriptsize] {Hole~3};
+    \draw[decorate, decoration={brace, mirror, amplitude=3.5pt}, black!75]
+      (8.82, 1.66) -- (12.42, 1.66) node[midway, below=3pt, font=\scriptsize] {Hole~4 ($G-1$ missing integers)};
+
+    \node[below=14pt, align=center] at (6.25, 0) {(b) First period $[a,a+P-1]$ by row $n=a+iM+e$ ($2a^2=32$ points in $4a-2=14$ runs)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Rows for $a=4$ ($L=3$), drawn schematically. Here $p=a+C$, $g=a+H+L$ and
+$G=M-H-D-L$.}\label{fig:twosquare}
+\end{figure}
+
+\begin{lemma}[Least period]\label{lem:least}
+Let $(M,D,H)$ be admissible for $a$. If integers $p'\ge 1$ and $n_0\ge a$ satisfy $n\in V\iff
+n+p'\in V$ for all $n\ge n_0$, then $P\mid p'$. In particular, $P$ is the least eventual period of
+$V$.
+\end{lemma}
+
+\begin{proof}
+Let $G=M-(H+D+L)>H+D+L$. By Lemma~\ref{lem:rows}, consecutive elements in one row are less than $G$
+apart. The distance to the next row is $G$, and the distance from $a+LM$ to $a+P$ is $H<G$. Hence
+the elements following a gap of size $G$ have residues
+\[
+ S_G=\{a+M,\ldots,a+LM\}\pmod P,
+\]
+where the step is $M$. Every eventual period $p'$ preserves these residues by translation. Indeed,
+for $n\ge n_0+G$, the integer $n$ follows a gap of size $G$ in $V$ if and only if $n+p'$ does, and
+every residue in $S_G$ is attained by such $n$ arbitrarily far out. For $L=1$ the set is a
+singleton. Otherwise its cyclic spacings are $M$ and a single $M+H$. In either case the translation
+fixes $a+M\bmod P$, so $P\mid p'$.
+\end{proof}
+
+\Needspace{6\baselineskip}
+\begin{lemma}[Periodic criterion]\label{lem:criterion}
+Let $K\subseteq\Z_{\ge 2}$ be finite and nonempty. We have $W_K(a)=V$ if and only if:
+\begin{enumerate}[label=\textup{(\Alph*)},leftmargin=2.2em]
+  \item \textup{(No modular collisions)} $\overline{V}\cap k\overline{V}=\emptyset$ in $\Z/P\Z$ for
+    every $k\in K$;
+  \item \textup{(First-period coverage)} every $n\in[a,a+P-1]\setminus V$ belongs to $kV$ for some
+    $k\in K$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Under (A), $V\cap kV=\emptyset$ for all $k\in K$. If $n\ge a$ lies outside $V$, reduce it to
+$n_0\in[a,a+P-1]$ modulo $P$. By (B), $n_0$ has an allowed representation. Adding $n-n_0$ to one
+summand gives such a representation for $n$, so $V$ satisfies~\eqref{eq:def-WK}. Since
+\eqref{eq:def-WK} determines $W_K(a)$ uniquely, $V=W_K(a)$.
+
+Conversely, if $W_K(a)=V$, (B) follows from the recursion. In any modular collision, choose
+representatives of the summands in the first period. Their sum is at least $a$ and has an accepted
+residue, contradicting $V\cap kV=\emptyset$.
+\end{proof}
+
+Two useful tests follow. First, the proof works for any set $V$ that is empty below $a$
+and periodic with period $P$ from $a$ onward. Agreement with $W_K(a)$ on
+$[a,t(a+P-1)]$ suffices. Indeed, a modular collision has a representative sum in this
+window, while every representation of a first-period hole uses only smaller terms.
+Thus agreement implies both (A) and (B).
+
+Second, suppose $W_{K_i}(a)=V$ for $1\le i\le r$. If
+$K_j\subseteq K\subseteq\bigcup_i K_i$ for some $j$, then $W_K(a)=V$ as well.
+Every length in $K$ preserves noncollision, and $K_j$ supplies coverage.
+
+We now translate conditions~(A) and~(B) into two explicit finite tests valid for any admissible
+triple $(M,D,H)$.
+
+\begin{proposition}[Box collision test]\label{prop:box}
+For any integer $k\ge 1$, we have $\overline{V}\cap k\overline{V}\ne\emptyset$ in $\Z/P\Z$ if and
+only if there exist integers $r,u,v$ with $-1\le r\le k$ such that the quantities
+\begin{equation}\label{eq:box}
+  X = uH - (k-1)a - rD - vM, \qquad S = X + uL + v
+\end{equation}
+satisfy $-L\le X\le kL$ and $-L\le S\le kL$. Moreover, if $\rho\ge 1$ is any integer with
+$\rho(D+2a)\le M$ and $\rho H\le M$ \textup{(}in particular, $\rho=1$ always qualifies
+by~\eqref{eq:admissible}\textup{)}, then every such triple $(r,u,v)$ satisfies
+\[
+  |u| \le U_\rho := k+1+\lfloor k/\rho\rfloor, \qquad |v| \le \lfloor(U_\rho+k)/\rho\rfloor.
+\]
+\end{proposition}
+
+\begin{proof}
+Subtract the target coordinates from the sums of the corresponding input coordinates
+in~\eqref{eq:two-square-form}. Call the three differences $X,S,r$, in the order $x,s,\sigma$. They
+independently fill $[-L,kL]$, $[-L,kL]$ and $[-1,k]$, since sums of integer intervals are intervals.
+A collision is therefore equivalent to
+\[
+ (k-1)a+(S-X)M+X+rD=uP
+\]
+for some integer $u$. Setting $v=S-X-uL$ gives~\eqref{eq:box}, and the substitution is reversible.
+
+Write $Y=(k-1)a+X+rD$. Then $-D-L\le Y<k(D+2a)$, so $|Y|\le kM/\rho$. Since $|S-X|\le(k+1)L$,
+\[
+ |u|P\le(k+1)LM+kM/\rho\le(k+1+k/\rho)P .
+\]
+Now $vM=uH-Y$ gives the second bound.
+\end{proof}
+
+To express condition~(B) of Lemma~\ref{lem:criterion} cleanly, fix $k\ge 1$ and row $i\in[0,L]$. A
+\emph{coverage tag} is a $5$-tuple $(k,j,b,h,c)$ of integers satisfying
+\begin{equation}\label{eq:tag-conds}
+  0\le j\le k, \qquad \tau=k-j, \qquad 0\le b,h\le\tau, \qquad 0\le c<k, \qquad 0\le \eta:=i-c\le
+  \tau L.
+\end{equation}
+Setting $\beta = (k-1)a + jC + bH + hD - cM$, associate to $(k,j,b,h,c)$ the offset interval
+\begin{equation}\label{eq:iv}
+  [l,r'] =
+  \begin{cases}
+    [\,\beta + bL - i + c,\;\; \beta + \tau L\,] & \text{if } b>0,\\
+    [\,\beta,\;\; \beta + \tau L - i + c\,] & \text{if } b=0.
+  \end{cases}
+\end{equation}
+
+\begin{lemma}[Tag coverage test]\label{lem:exact}
+For any integer $n=a+iM+e\in[a,a+P-1]$ and any $k\ge 1$, we have $n\in kV$ if and only if $e$
+belongs to the interval~\eqref{eq:iv} for some coverage tag $(k,j,b,h,c)$
+satisfying~\eqref{eq:tag-conds}.
+\end{lemma}
+
+\begin{proof}
+Besides the isolated point $a+C$, use the points
+\[
+ a+u'M+\sigma D+y,\qquad a+u'M+H+\sigma D+y
+\]
+with $0\le u'\le L$ and $\sigma\in\{0,1\}$. Call them lower and upper points, respectively, taking
+$0\le y\le L-u'$ for the former and $L-u'\le y\le L$ for the latter. By Lemma~\ref{lem:rows} these
+points belong to $V$ and include its first period. At $u'=L$ the extra representatives are $a+P+C$
+and $a+P+\sigma D+y$, which are valid by periodicity.
+
+In a representation of $n$, let $j$ count copies of $a+C$. Among the other $\tau=k-j$ points, let
+$b$ count upper points and $h$ count those with $\sigma=1$. Write $\eta=\sum u'$, $c=i-\eta$ and
+$Y=\sum y$. Then
+\[
+ cM+e=(k-1)a+jC+bH+hD+Y,\qquad e=\beta+Y .
+\]
+The right side of the first equality lies in $[0,kM-1]$, since $a+C$ and $a+H+D+L$ are both less
+than $M$. As $0\le e<M$, this gives $0\le c<k$. The other bounds in~\eqref{eq:tag-conds} follow from
+the counts. For $b>0$ the upper points contribute at least $bL-\eta$, so $bL-\eta\le Y\le\tau L$.
+For $b=0$ we have $0\le Y\le\tau L-\eta$. This proves necessity.
+
+Conversely, let $(k,j,b,h,c)$ be a coverage tag, so that $0\le\eta\le i\le L$. If $b>0$, give one
+upper point row index $\eta$ and all other points index zero. The sum of the $y$-intervals is
+exactly $[bL-\eta,\tau L]$. If $b=0$ and $\tau>0$, assign $\eta$ to one lower point instead, giving
+$[0,\tau L-\eta]$. For $\tau=0$ both $\eta$ and $Y$ vanish. In each case the $h$ choices of
+$\sigma=1$ are independent of this allocation, so every offset in~\eqref{eq:iv} is attained.
+\end{proof}
+
+For a whole gap $[A,B]$ in a row, it therefore suffices to give a chain of tag
+intervals with lengths in $K$. The first interval must contain $A$, the last must
+contain $B$, and successive intervals must overlap or be adjacent. Their union
+then contains every integer in $[A,B]$. We use this observation in
+Section~\ref{sec:coverage}.
+
+\section{Recovering the first row}\label{sec:row}
+
+For a finite nonempty set $U\subseteq\Z_{\ge 1}$, let
+\[
+  N(U) = \min\Bigl\{n > \max U : n\notin \bigcup_{k\in K} kU\Bigr\}
+\]
+denote the first integer above $\max U$ not representable as a sum of $k$ elements of $U$ for any
+$k\in K$. Write $I=[a,2a-1]$.
+
+\begin{proposition}[First-row recovery and uniqueness]\label{prop:recovery}
+Suppose $a\in\mathcal{A}(K)$ and $W_K(a)=V(a;M,D,H)$ for an admissible triple $(M,D,H)$. Then $2\in
+K$, and $(M,D,H)$ is given by
+\begin{equation}\label{eq:forced}
+\begin{gathered}
+  p = N(I), \qquad g = N(I\cup\{p\}), \qquad C = p-a, \qquad H = g-2a+1, \qquad D = H+C,\\
+  V_0 = I \cup \{p,g\} \cup (I+D) \cup \{g+D\}, \qquad M = N(V_0)-a.
+\end{gathered}
+\end{equation}
+In particular, the triple $(M,D,H)$ is uniquely determined by $K$ and $a$.
+\end{proposition}
+
+\begin{proof}
+The first element after $I$ is $a+C>2a$ by Lemma~\ref{lem:rows}. Thus $2a$ must be excluded and
+$2\in K$. For any finite initial segment $U$ of $W_K(a)$, its next element is $N(U)$ by the greedy
+rule. Reading row~$0$ in order gives
+\[
+ I,\quad\{a+C\},\quad\{a+H+L\},\quad I+D,\quad\{a+H+D+L\}.
+\]
+The next row begins at $a+M$. Taking $U=I$, $I\cup\{p\}$ and $V_0$ in turn gives~\eqref{eq:forced}.
+\end{proof}
+
+\begin{proposition}[The first isolated point and Theorem~\ref{thm:main}(a)]\label{prop:first-pt}
+Suppose $a\in\mathcal{A}(K)$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item If $3\in K$, then $a\le\lfloor(t-3)/2\rfloor$. In particular,
+    Theorem~\ref{thm:main}\textup{(a)} holds.
+  \item If $3\notin K$, then $p=4a-1$ and $4\in K$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:recovery}, $p=N(I)$ and $2\in K$. Since $p-1$ is excluded and $p$ is
+accepted, $p-1$ must be a right endpoint $k(2a-1)$ of $kI$ with $k\in K$. The isolated point $p$ is
+followed by the excluded integer $p+1$. A sum for $p+1$ cannot use $p$ because $a\ge2$. Thus $p+1$
+is a left endpoint $k'a$ with $k'\in K$. Subtracting gives
+\begin{equation}\label{eq:kkprime}
+  (2k - k')\,a = k - 2.
+\end{equation}
+
+If $3\in K$, then $2I$ and $3I$ cover $[2a,6a-3]$, so $k\ge3$. Equation~\eqref{eq:kkprime} gives
+$k=2+\alpha a$ for some integer $\alpha\ge1$. Consequently
+\[
+ t\ge k'=4+\alpha(2a-1)\ge2a+3.
+\]
+For each remaining $a$, Proposition~\ref{prop:recovery} gives a single candidate. Each $N(U)$ is
+finite since sums from $U$ are at most $t\max U$. Membership is then decided by checking
+admissibility and applying Proposition~\ref{prop:box} and Lemma~\ref{lem:exact} to the two
+conditions of Lemma~\ref{lem:criterion}.
+
+If $3\notin K$, then $2I$ ends at $4a-2$ and longer sums start at or above $4a$. Hence $p=4a-1$ and
+$k'=4$.
+\end{proof}
+
+Through Section~\ref{sec:collisions} we assume $3\notin K$ and write $p=4a-1$,
+\[
+  B_0 = I\cup\{p\} = [a,2a-1]\cup\{4a-1\}, \qquad g_k = kp - 6a + 1 = (4k-6)a - (k-1).
+\]
+
+\begin{lemma}[Sumsets of $B_0$]\label{lem:seam}
+For each $k\ge 2$ and $0\le j\le k$, the sums of $k$ elements of $B_0$ using exactly $j$ copies of
+$p=4a-1$ form the interval
+\begin{equation}\label{eq:basic}
+  J_j = J_{k,j} = \bigl[\,ka+j(3a-1),\;\; k(2a-1)+2aj\,\bigr].
+\end{equation}
+For $k\ge 3$, the intervals $J_0,\dots,J_{k-3}$ overlap or are adjacent, covering $[ka,\,g_k-1]$,
+while $J_{k-2}=[g_k+1,\,g_k+2a-1]$ and $\min J_{k-1}=g_k+3a$. In particular, $g_k\notin kB_0$ and
+$g_k+2a+1\notin kB_0$.
+\end{lemma}
+
+\begin{proof}
+Adding $j$ copies of $p$ to $(k-j)$ copies of $I$ gives~\eqref{eq:basic}. The number $\min
+J_{j+1}-\max J_j-1$ equals $3a-2-(k-j)L$, which is nonpositive for $j\le k-4$. Now $\max
+J_{k-3}=g_k-1$, and substituting $j=k-2,k-1$ gives the remaining endpoints.
+\end{proof}
+
+\Needspace{4\baselineskip}
+\begin{lemma}[Upper bound on $ta$]\label{lem:bound}
+If $2\in K$, $3\notin K$, and $a\in\mathcal{A}(K)$, then $ta\le g$.
+\end{lemma}
+
+\begin{proof}
+The first-row formulas give $H\ge C+2=3a+1$, $g=H+2a-1\ge5a$ and $D=g+a$. Suppose $ta>g$, so
+$t\ge6$. Then
+\[
+ g_t-(2g+a)>(2-1/a)g-7a+1\ge a/2+1.
+\]
+If $ta\le2g+a$, Lemma~\ref{lem:seam} places $2g+a=g+D$ in $tB_0$, contradicting its acceptance.
+
+Assume instead that $ta>2g+a$, so $(t-1)a>2g$. Apply Proposition~\ref{prop:box} with $k=t$, $r=v=0$,
+and $u=\lceil(t-1)a/H\rceil$. Then $X=uH-(t-1)a$ satisfies $0\le X<H$, and since $u<(t-1)a/H+1$ and
+$2L/a=2(a-1)/a\ge 1$, we obtain
+\[
+  (t-u)L > (t-1)\Bigl(1-\frac{a}{H}\Bigr)L > \frac{2g}{a}\Bigl(1-\frac{a}{H}\Bigr)L \ge
+  g\Bigl(1-\frac{a}{H}\Bigr) \ge H.
+\]
+The last inequality follows from $(a-1)H\ge a(2a-1)$, since $H\ge3a+1$. Thus $0\le X\le
+S=X+uL<H+uL\le tL$, a collision by Proposition~\ref{prop:box}. Since $t\in K$, this contradicts
+condition~(A) of Lemma~\ref{lem:criterion}.
+\end{proof}
+
+\begin{proposition}[Second isolated point and necessity of the gap condition]\label{prop:second-pt}
+Suppose $3\notin K$ and $a\in\mathcal{A}(K)$. Then:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item $g = g_t$ if $t-1\notin K$, and $g = g_t+2a+1$ if $t-1\in K$;
+  \item condition~\textup{2} of Theorem~\ref{thm:main}\textup{(b)}
+    \textup{(}equation~\eqref{eq:gap-test}\textup{)} holds for every consecutive pair $k<k'$ in $K$
+    with $k\ge 5$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Since $ta\le g$ and $tB_0$ covers $[ta,g_t-1]$, we have $g\ge g_t$. If $t-1\notin K$, all shorter
+sums are at most $(t-2)p<g_t$, and $g_t\notin tB_0$. Hence $g=g_t$.
+
+If $t-1\in K$, the sums $(t-2)p+(2a-1)=g_t$ and $(t-1)p=g_t+2a$ flank $J_{t,t-2}=[g_t+1,g_t+2a-1]$.
+The next point $g_t+2a+1$ is too large for shorter sums and missing from $tB_0$ by
+Lemma~\ref{lem:seam}. Thus $g=g_t+2a+1$.
+
+For consecutive $k<k'$ in $K$ with $k\ge5$, the same endpoint calculation shows that
+$n=g_k+(2a+1)\chi_k$ lies in no $jB_0$ with $j\in K$, $j\le k$. If $k'a>n$, no longer sum reaches
+$n$ either. Since $n>p$, this gives $g=N(B_0)\le n<k'a\le ta$, contrary to Lemma~\ref{lem:bound}.
+Rearranging $k'a\le n$ gives~\eqref{eq:gap-test}.
+\end{proof}
+
+\section{Forcing the three row spacings}\label{sec:spacing}
+
+Suppose $a\in\mathcal A(K)$. We have $C=3a-1$, $H=g-2a+1$ and $D=g+a$. Put $F=g-a$, so $H=F-L$ and
+$D=F+2a$. For a sum of $k$ elements of $V_0$, use the counts $j,b,h$ of Lemma~\ref{lem:exact} with
+$0\le j\le k$, $\tau=k-j$ and $0\le b,h\le\tau$. All row indices vanish, so $\sum y$ fills $[bL,\tau
+L]$. Substitution gives $n=qF+Y$ with
+\begin{equation}\label{eq:row0-sums}
+  q = b+h, \qquad A = (k+2h)a + j(3a-1), \qquad A \le Y \le A + (\tau-b)L.
+\end{equation}
+This description is independent of $M$. Substituting $j=k-\tau$ gives
+\begin{equation}\label{eq:row0-max}
+  A + (\tau-b)L = kp - \bigl(2(\tau-h)+b\bigr)a + b.
+\end{equation}
+Since $\tau\ge h$ and $b\ge 0$, we always have $ka\le Y\le kp$. Moreover, when $q=b+h=1$,
+equation~\eqref{eq:row0-max} reveals a critical gap just below $kp$:
+\begin{itemize}[leftmargin=2em]
+  \item if $(b,h)=(1,0)$, then $\tau\ge 1$ gives $A+(\tau-b)L \le kp-3a+1 < kp-2a$;
+  \item if $(b,h)=(0,1)$ and $\tau\ge 2$, then $A+(\tau-b)L \le kp-2a$;
+  \item if $(b,h)=(0,1)$ and $\tau=1$ ($j=k-1$), then $Y$ fills $[kp-a+1,\,kp]$.
+\end{itemize}
+Thus, for $q=1$, no tag of length $k$ attains any $Y$ in the open interval $(kp-2a,\,kp-a+1)$.
+
+\begin{proposition}[Necessity of required lengths]\label{prop:req-lengths}
+Suppose $3\notin K$ and $a\in\mathcal{A}(K)$. Then $t-1\notin K$ \textup{(}hence
+$g=g_t=(4t-6)a-(t-1)$\textup{)}, $5\in K$, and $t\ge 7$.
+\end{proposition}
+
+\begin{proof}
+\emph{Excluding $t-1$.}
+If $t-1\in K$, then $g=g_t+2a+1=tp-4a+2$ and $F=tp-5a+2$. The integer $n=2g+a-1$ lies strictly
+between $I+D$ and $g+D$, so it must be a sum from $V_0$. In~\eqref{eq:row0-sums} we have $ka\le Y\le
+tp$ and $tp\ge16a-4$.
+\begin{itemize}[leftmargin=2em]
+  \item At $q=0$ we get $Y=2tp-7a+3>tp$, and at $q\ge3$ we get $Y\le8a-3-tp<0$.
+  \item At $q=1$, $Y=tp-2a+1>(t-1)p$ lies in the gap for length $t$ identified above.
+  \item At $q=2$, $Y=3a-1$ forces $k=2$. If $h=0$ then $b=\tau=2$ and $Y=2a$, while $h\ge1$ gives
+    $Y\ge4a$.
+\end{itemize}
+Therefore $t-1\notin K$, and Proposition~\ref{prop:second-pt}(i) gives $g=g_t=tp-6a+1$, $F=tp-7a+1$.
+
+\emph{Forcing $5\in K$ and $t\ge 7$.}
+Admissibility gives $M>2(H+D+L)=4g$. Since $g\ge g_4>p$, the integer $n=2g+p$ lies strictly between
+$g+D$ and $a+M$. Again it must be a sum from $V_0$.
+\begin{itemize}[leftmargin=2em]
+  \item At $q=0$ we get $Y=(2t+1)p-12a+2>tp$, and at $q\ge3$ we get $Y\le13a-2-tp<0$.
+  \item At $q=1$, $Y=tp-a>(t-1)p$ lies in the same gap for length $t$.
+  \item At $q=2$, $Y=6a-1$ forces $k\in\{2,4,5\}$. For $k=2$, the four choices
+    $(j,b,h)=(0,2,0),(0,1,1),(1,1,1),(0,0,2)$ give respectively $2a$, $[4a,5a-1]$, $7a-1$ and
+    $[6a,8a-2]$. For $k=4$ the choice $j=h=0$ gives $[4a,6a-2]$, and every other choice gives
+    $A\ge6a$. Thus only $k=5$ can work.
+\end{itemize}
+Hence $5\in K$. Since $4,5\in K$ and $t-1\notin K$, we cannot have $t\in\{4,5,6\}$, so $t\ge 7$.
+\end{proof}
+
+We now work with the candidate parameters~\eqref{eq:unique-params} under condition~1 of
+Theorem~\ref{thm:main}(b), without assuming membership. Define $V_0$ by~\eqref{eq:forced} using
+these parameters, set $F=g-a$ and let $\lambda=m+d\in\{6,7\}$. The proposed spacing is
+\[
+  M = mg + da + 1 = mF + \lambda a + 1.
+\]
+Since $g\ge22a-6\ge19a$, we have $H\ge17a+1\ge C+2$, $C=3a-1\ge L+2$ and $2(H+D+L)=4g<M$. All three
+candidate triples are admissible.
+
+\begin{proposition}[Exclusion of $a+M$ from row-$0$ sumsets]\label{prop:exclude-M}
+Assume condition~\textup{1} of Theorem~\ref{thm:main}\textup{(b)}, and let $M=mg+da+1$ be given by
+Table~\ref{tab:branches}. Then $a+M\notin \bigcup_{k\in K} kV_0$.
+\end{proposition}
+
+\begin{proof}
+We have $a+M = mF+(\lambda+1)a+1$, which equals $6g+a+1$, $6g+2a+1$, or $7g+1$ in the three branches
+of Table~\ref{tab:branches}. Suppose $a+M = qF+Y$ as in~\eqref{eq:row0-sums} with $ka\le Y\le kp\le
+tp$. Since $t\ge 7$, $tp\ge 28a-7>15a$, so:
+\begin{itemize}[leftmargin=2em]
+  \item if $q\ge m+1$, then $Y\le (\lambda+1)a+1-F \le 8a+1-(tp-7a+1) = 15a-tp < 0$, impossible;
+  \item if $q\le m-1$, then $Y\ge F+(\lambda+1)a+1 \ge (tp-7a+1)+7a+1 = tp+2 > tp$, impossible.
+\end{itemize}
+Hence $q=m$ and $Y=(\lambda+1)a+1$. Because $k-j=\tau\ge b=m-h$, we have $k+2h\ge m+j+h\ge m+j$. If
+$j\ge 1$, then $A=(k+2h)a+j(3a-1)\ge (m+1)a+(3a-1)\ge 10a-1 > 8a+1\ge Y$, impossible. Thus $j=0$,
+$\tau=k\ge\max(m-h,h)$, and $A=(k+2h)a\le (\lambda+1)a+1$.
+
+\emph{Cases $(m,d)=(6,0)$ and $(6,1)$.}
+Here $m=6$, $Y\in\{7a+1,8a+1\}$, and $k+2h\le 8$ with $k\ge\max(6-h,h)$ and $k\ne 3$. Exhaustive
+enumeration over $h=0,1,2$ ($h\ge 3$ forces $k+2h\ge 9$) gives exactly six pairs $(k,h)$:
+\[
+\begin{array}{@{}c|cccccc@{}}
+  (k,h) & (4,2) & (5,1) & (6,0) & (6,1) & (7,0) & (8,0) \\ \midrule
+  Y\text{-range} & \{8a\} & \{7a\} & \{6a\} & [8a,9a-1] & [7a,8a-1] & [8a,10a-2]
+\end{array}
+\]
+At $Y=7a+1$ (branch $(6,0)$, where $7\notin K$), only $(7,0)$ covers $7a+1$, so
+$6g+a+1\notin\bigcup_{k\in K} kV_0$. At $Y=8a+1$ (branch $(6,1)$, where $\{6,8\}\cap K=\emptyset$),
+only $(6,1)$ and $(8,0)$ cover $8a+1$, so $6g+2a+1\notin\bigcup_{k\in K} kV_0$.
+
+\emph{Case $(m,d)=(7,-1)$.}
+Here $m=7$, $\lambda=6$, and $Y=7a+1$. The constraints $k\ge 7-h$ and $k+2h\le 7$ force $7+h\le
+k+2h\le 7$, hence $h=0$, $b=7$, and $k=7$, yielding only $Y=7a\ne 7a+1$. Thus
+$7g+1\notin\bigcup_{k\in K} kV_0$.
+\end{proof}
+
+To conclude that $N(V_0)=a+M$ it remains to cover the interval $[2g+a+1,a+M-1]$ by sums from $V_0$.
+We do this as part of a covering argument for the entire first period.
+
+\section{Covering every hole}\label{sec:coverage}
+
+In this section we assume conditions~1 and~2 of Theorem~\ref{thm:main}(b) and fix the candidate
+triple $(M,D,H)$ in~\eqref{eq:unique-params}, with $F=g-a=tp-7a+1$ and $\lambda=m+d\in\{6,7\}$ (so
+$M=mF+\lambda a+1$).
+
+\begin{proposition}[Uniform hole coverage]\label{prop:coverage}
+Under conditions~\textup{1} and~\textup{2} of Theorem~\ref{thm:main}\textup{(b)}, every missing
+integer $n\in[a,a+P-1]\setminus V(a;M,D,H)$ belongs to $\bigcup_{k\in K} kV(a;M,D,H)$.
+Moreover, on row~$0$, $[2g+a+1,\,a+M-1]\subseteq\bigcup_{k\in K} kV_0$.
+\end{proposition}
+
+\subsection{The target intervals}\label{subsec:strategy}
+
+For a tag $(k,j,b,h,c)$ in row $i$ as in Lemma~\ref{lem:exact}, write
+\[
+  n = iM + qF + Y, \qquad q = b + h - mc.
+\]
+Substituting $H=F-L$, $D=F+2a$, $C=3a-1$, and $M=mF+\lambda a+1$ into~\eqref{eq:iv} gives $a+\beta =
+qF+A-bL-c$, where
+\[
+  A = (k + 2h - \lambda c)a + j(3a-1).
+\]
+Consequently, Lemma~\ref{lem:exact} shows that the tag $(k,j,b,h,c)$ covers all integers $n=iM+qF+Y$
+with $Y$ in the interval
+\begin{equation}\label{eq:band}
+  \begin{cases}
+    [\,A-i,\;\; A+(\tau-b)L-c\,] & \text{if } b>0,\\
+    [\,A-c,\;\; A+\tau L-i\,] & \text{if } b=0.
+  \end{cases}
+\end{equation}
+
+\Needspace{4\baselineskip}
+In shifted row coordinates $n-iM$, Lemma~\ref{lem:rows} shows that the holes of row $i$ are:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Hole 1}: $[2a-i,\,g-1-i]$ for $0\le i\le L$, with $p=4a-1$ omitted when $i=0$ (note
+    that for $i=L$, $[2a-L,\,g-1-L]=[a+1,\,a+H-1]$ is the entire hole of row $L$);
+  \item \emph{Hole 2}: $[g+1,\,g+2a-1]$ for $i<L$;
+  \item \emph{Hole 3}: $[g+3a-i,\,2g+a-1-i]$ for $i<L$;
+  \item \emph{Hole 4}: $[2g+a+1,\,a+M-1]$ for $i<L$.
+\end{itemize}
+Table~\ref{tab:targets} lists the intervals to be covered for each $q$. We call the corresponding
+translates by $qF$ the \emph{bands}. Three additional tags will cover Hole~2 and the beginning of
+Hole~4.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Overview of the $F$-band targets $n=iM+qF+Y$ and covering mechanisms in
+Proposition~\ref{prop:coverage}.}\label{tab:targets}
+\begin{tabular}{@{}ccll@{}}
+\toprule
+$q$ & Rows & Target for $Y$ & Covering mechanism \\
+\midrule
+$0$ & $0\le i\le L$ & $[2a-i,\,tp-6a-i]$ ($p$ omitted if $i=0$) & $c=0$ sweep; $c=1$ bridges ($i>0$) \\
+$1,2,3$ & $i<L$ & $[4a-i,\,tp-2a(3-q)-i]$ & $c=0$ sweep ($h$, then $j$); insertions \\
+$4\le q<m$ & $i<L$ & $[7a-i,\,tp-i]$ & $c=0$ sweep ($h$, then $j$); insertions \\
+$m$ & $i<L$ & $[7a-i,\,(\lambda+1)a]$ & $1$--$2$ explicit tags ($c=j=0$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Proof of Proposition~\ref{prop:coverage}}\label{subsec:proof-coverage}
+
+\emph{Stage 1: Matching the targets to the holes.}
+Since $tp-6a=g-1$, the $q=0$ target is Hole~1, including the last row $i=L$. Assume $i<L$ for the
+other holes. For Hole~2 the tags $(t,t-2,0,0,0)$ and $(2,0,1,0,0)$ give, in coordinates $n-iM$,
+\[
+ [g+1,g+2a-1-i],\qquad F+[2a-i,3a-1]=[g+a-i,g+2a-1].
+\]
+Their union is Hole~2. The $q=1$ target is exactly Hole~3 since
+\[
+ F+[4a-i,tp-4a-i]=[g+3a-i,2g+a-1-i].
+\]
+
+For Hole~4 the tag $(t,t-2,0,1,0)$ gives $2F+[3a+1,5a-1-i]$. This begins at $2g+a+1$ and overlaps
+the $q=2$ band. Its successor, the $q=3$ band, starts at $3F+4a-i$, while the $q=2$ band ends at
+$3F+5a-1-i$. For $3\le q<m$ each band ends at
+\[
+ qF+tp-i=(q+1)F+7a-1-i,
+\]
+one integer before the next begins. The terminal endpoint is $mF+(\lambda+1)a=a+M-1$ in every
+branch. For $i=0$ all these tags have $c=0$ and use only summands in $V_0$.
+
+\emph{Stage 2: The terminal band $q=m$ ($i<L$).}
+Set $c=j=0$ and $b=m-h>0$. The interval in~\eqref{eq:band} becomes
+\[
+ [(k+2h)a-i,(k+2h)a+(k-m+h)L].
+\]
+For $(m,d)=(7,-1)$ take $(k,h)=(7,0)$, and for $(6,0)$ take $(5,1)$. Both give $[7a-i,7a]$. For
+$(6,1)$ use $(7,0)$ and $(4,2)$, giving $[7a-i,8a-1]$ and $[8a-i,8a]$. These cover the required
+interval in each branch.
+
+\emph{Stage 3: The intermediate bands $1\le q<m$ ($i<L$).}
+Set $c=0$. For $q\le5$ use all $k\in K$ with $k\ge5$. If $q=6$, then $m=7$ and $7\in K$. Use all
+$k\in K$ with $k\ge k_0=\max(K\cap\{7,8\})$. In each case $q\le k$. Put $d_q=4$ for $q\le3$ and
+$d_q=7$ otherwise. For each of these lengths we cover, using auxiliary lengths when needed,
+\begin{equation}\label{eq:bandk}
+  [\max(k,d_q)a-i,\ kp-2a\max(3-q,0)-i].
+\end{equation}
+First set $j=0$ and run $h=0,1,\dots,q$ with $b=q-h\le k$:
+\begin{itemize}[leftmargin=2em]
+  \item for $0\le h<q$ ($b>0$), \eqref{eq:band} gives $[(k+2h)a-i,\,(k+2h)a+(k-q+h)L]$;
+  \item for $h=q$ ($b=0$), \eqref{eq:band} gives $[(k+2q)a,\,(k+2q)a+kL-i]$.
+\end{itemize}
+The last step joins because $(k-1)L+1\ge2a$. Earlier intervals join whenever $(k-q+h)L+i+1\ge2a$, in
+particular if $k-q+h\ge3$.
+
+At $h=q$ keep $b=0$ and increase $j$ from $0$ to $k-\max(3,q)$. All of these are coverage tags
+since $\tau=k-j\ge q$. Before each step $\tau\ge4$, so the width $\tau L-i\ge3a-2$ suffices for the
+shift $3a-1$. At the last step the right endpoint is
+\[
+  (k+2q)a + (k-\tau)(3a-1) + \tau(a-1) - i = kp - 2(\tau-q)a - i = kp - 2a\max(3-q,0) - i,
+\]
+matching~\eqref{eq:bandk}.
+
+\emph{Starting points and short steps.}
+For $q=1,2,3$ start with $(k,h)=(4,0)$, which covers $[4a-i,4a+(4-q)L]$ and joins $5a-i$. For
+$q=4,5$ begin length $5$ at $h=1$, giving the start $7a-i$. For $q=6$ begin with $(7,0)$, which
+covers $[7a-i,7a+L]$ and joins $8a-i$ if $k_0=8$.
+
+It remains to check $0\le h\le q-2$ with $k-q+h<3$. First complete the transitions for
+$k=5$ using the first four columns below. For $q=4,5$ this gives coverage through $5p-i$.
+The steps $(k,q,h)=(6,4,0),(6,5,0),(6,5,1),(7,5,0)$ can now be skipped.
+Their possible gaps in the target lie below $10a-i$ and are already covered.
+For $q=6$ and $8\in K$, the initial interval for length $7$ reaches the one starting at $8a-i$
+up to adjacency. We need the later steps for length $7$ only if $8\notin K$, when $6\in K$.
+The seven steps requiring auxiliary intervals and the tags
+inserted just after them are as follows, with $j=c=0$ and $\tilde b=q-\tilde h$.
+\[
+\begin{array}{@{}c|ccccccc@{}}
+  (k,q,h) & (5,3,0) & (5,4,1) & (5,5,1) & (5,5,2) & (7,6,0) & (7,6,1) & (8,6,0) \\ \midrule
+  (\tilde k,\tilde h) & (4,1) & (4,2) & (4,2) & (4,3) & (6,1) & (6,2) & (7,1)
+\end{array}
+\]
+In every column $\tilde k=k-1\in K$ and $\tilde h=h+1$. Since $h\le q-2$ and $q\le k$, both $\tilde
+h$ and $\tilde b$ lie in $[1,\tilde k]$. The inserted interval starts at $(k+2h+1)a-i$ and has the
+same width as its predecessor, since $\tilde k-\tilde b=k-b=k-q+h\ge1$. Both widths are at least
+$L=a-1$, so the two steps of size $a$ join. This proves~\eqref{eq:bandk}.
+
+\emph{Joining successive lengths.}
+For consecutive active lengths $k<k'$, condition~2 gives
+\[
+ k'a\le kp-6a+1+(2a+1)\chi_k\le kp-4a+2.
+\]
+For $q\ge2$, the first interval reaches at least $kp-2a-i$, enough to join the next. When $k'<7$ and
+$q\ge4$ both start at $7a-i$. For $q=1$ the endpoint $kp-4a-i$ suffices unless $k'a=kp-4a+2$. In
+this case $k-1\in K$ and the only missing point is $kp-4a+1-i=(k-1)p-i$. The tag $(k-1,k-2,0,1,0)$
+gives $[(k-1)p-a+1,(k-1)p-i]$, filling that point.
+
+\emph{Stage 4: The base band $q=0$ ($0\le i\le L$).}
+For each $k\in K$ with $k\ge 5$, take $b=h=c=0$ and $j=0,\dots,k-3$, giving intervals
+\[
+  \bigl[\,ka+j(3a-1),\;\; ka+j(3a-1)+(k-j)L-i\,\bigr].
+\]
+At $i=0$ these cover $[ka,g_k-1]$ by Lemma~\ref{lem:seam}. For $i>0$, steps up to $j=k-4$ join
+because each preceding width is at least $5L-i\ge3a-2$. This reaches $kp-8a-i$. The last step to
+$j=k-3$ reaches $kp-6a-i$. Its preceding width $4L-i$ is at least $3a-2$ unless $i=L$, when it is
+$3a-3$ and a single point $kp-8a-i+1$ is missed.
+
+\emph{Bridging the single point at $k=t$, $i=L$.}
+Since $i=L>0$, the tuple $(t,t-m,0,m,1)$ is a coverage tag ($t\ge7\ge m$ and $0\le i-1<mL$). It
+gives
+\[
+ [tp-(m+\lambda)a+m-1,\ tp-\lambda a-i].
+\]
+The right endpoint exceeds $tp-8a-i+1$ since $\lambda\le7$. The difference between that point and
+the left endpoint is
+\[
+ (m+\lambda-8)a-m-i+2\ge3a-4>0.
+\]
+This fills the gap for $k=t$. For $k<t$ we will only need coverage up to $kp-8a-i$.
+
+\emph{Starting the base band.}
+With $j=b=h=c=0$, lengths $2$ and $4$ cover $[2a,4a-2-i]$ and $[4a,8a-4-i]$. The second reaches
+$5a$. At $i=0$ the only intervening point is $p$, as required. For $i>0$ take $j=0$, $c=1$,
+$b=m-h>0$. The interval is
+\[
+ [(k+2h-\lambda)a-i,(k+2h-\lambda)a+(k-b)L-1].
+\]
+The following triples $(k,b,h)$ fill the two remaining gaps at the start.
+\[
+\begin{array}{@{}c|cc@{}}
+  (m,d) & \text{Covers } [2a-i,\,2a-1] & \text{Covers } [4a-1-i,\,4a-1] \\ \midrule
+  (6,0) & (4,4,2) & (5,4,2),\;(4,3,3) \\
+  (6,1) & (5,4,2) & (4,3,3),\;(5,3,3) \\
+  (7,-1) & (6,6,1)\text{ or }(8,7,0) & (7,6,1),\;(4,4,3)
+\end{array}
+\]
+In the first column the interval starts at $2a-i$ and reaches at least $2a-1$. In the last branch at
+least one of $6,8$ belongs to $K$. In the second column the first interval is $[3a-i,4a-2]$ and the
+other starts at $4a-i$ and reaches at least $4a-1$. They join since $i\ge1$.
+
+\emph{Joining consecutive lengths in the base band.}
+Let $k<k'$ be consecutive in $K$ with $k\ge 5$.
+\begin{itemize}[leftmargin=2em]
+  \item At $i=0$: if $\chi_k=0$, then condition~2 gives $k'a\le g_k$, joining $[ka,g_k-1]$ directly
+    to $k'a$. If $\chi_k=1$, then $k-1\in K$ supplies $g_k=(k-2)p+(2a-1)$ and $g_k+2a=(k-1)p$, while
+    $J_{k,k-2}=[g_k+1,\,g_k+2a-1]$ fills between them; hence coverage reaches $g_k+2a\ge k'a-1$ by
+    condition~2.
+  \item At $i>0$, length $k$ reaches $kp-8a-i\ge11a-4\ge9a-1$, enough if $k'\le9$. For $k'\ge10$ use
+    length $k'$ with $j=0$, $c=1$, $b=m-h$ and $h=0,\ldots,4$. Here $2\le b\le m\le7<k'$, so these
+    tuples are coverage tags and yield
+  \[
+    [(k'-\lambda+2h)a-i,\ (k'-\lambda+2h)a+(k'-m+h)L-1].
+  \]
+  Consecutive intervals join since $(k'-m+h)L+i\ge3(a-1)+1\ge2a$. The first starts at
+  $(k'-\lambda)a-i\le kp-10a+2-i$ by condition~2. The last reaches beyond $k'a$ since $\lambda\le7$.
+  This connects the two lengths and completes the proof. \qed
+\end{itemize}
+
+\section{Closed-form classification of collisions}\label{sec:collisions}
+
+The collision calculation uses only the parameters of the proposed model. Fix $t\ge7$, $a\ge2$
+and any of the three pairs $(m,d)$ in Table~\ref{tab:branches}. Define $(M,D,H)$
+by~\eqref{eq:unique-params} and put $p=4a-1$.
+
+\begin{proposition}[Closed collision criterion]\label{prop:collisions}
+Let $k\in[2,t]$. Then $\overline{V}\cap k\overline{V}\ne\emptyset$ in $\Z/P\Z$ if and only if either
+$k=t-1$ or
+\begin{equation}\label{eq:coll-hit}
+  (a-1)B_k \ge w + z,
+\end{equation}
+where $w=\lceil(k-3)/(m+d)\rceil$, $z\in\{0,1\}$ satisfies $z\equiv (m+d)w+1-k\pmod{2}$, and
+$B_k=(k+1-(m-d)w-3z)/2$.
+\end{proposition}
+
+\begin{proof}
+Define the auxiliary linear expressions in $a$:
+\[
+  T = ma-(m-1), \qquad U = (2m+d)a-(m-1), \qquad R = (m-d)a-(m-d-2).
+\]
+Direct expansion of $P=(a-1)(mg+da+1)+(g-2a+1)$ gives $P = Tg + da^2 - (d+1)a$, and $M = mg+da+1 =
+m(H+2a-1)+da+1 = mH+U$.
+
+Consider any integer triple $(r,u,v)$ with $-1\le r\le k$ satisfying the box conditions $-L\le
+X,S\le kL$ in~\eqref{eq:box}. Introduce the integer $\mu = u - r - mv$, so $u=\mu+r+mv$.
+Substituting $D=H+3a-1$, $M=mH+U$, and $H+L=g-a$ into~\eqref{eq:box} yields
+\begin{align}
+  X &= \mu H - (k-1)a - r(3a-1) - vU,\label{eq:X-mu}\\
+  S &= \mu(g-a) - \bigl(k-1+2r+(m+d)v\bigr)a.\label{eq:S-mu}
+\end{align}
+Eliminating $v$ by forming $US-(m+d)aX$ and noting that $U(g-a)-(m+d)aH=P$, $U-(m+d)a=T$, and
+$2aU-(m+d)a(3a-1)=Ra$, we obtain the fundamental identity
+\begin{equation}\label{eq:muP}
+  \mu P = US - (m+d)aX + T(k-1)a + Rra.
+\end{equation}
+
+\emph{Step 1: Bounding $\mu\in\{0,1\}$.}
+Across the three branches $U\le13a$, $R\le8a$, $m+d\le7$ and $T\ge6a-5\ge7a/2$. Taking $S\ge-L$,
+$X\le kL$ and $r\ge-1$ in~\eqref{eq:muP}, and then applying these bounds term by term together
+with $0<L=a-1<a$ and $k\le t$, gives
+\begin{align*}
+ \mu P&\ge-UL-(m+d)akL+T(k-1)a-Ra\\
+ &>-13a^2-7ka^2+\tfrac{7}{2}(k-1)a^2-8a^2=-\tfrac{49+7k}{2}\,a^2\\
+ &\ge-\tfrac{49+7t}{2}\,a^2>-(25+4t)a^2.
+\end{align*}
+On the other hand, $7g-19ta=(9t-42)a-7t+7\ge11(t-7)\ge0$. Thus
+\[
+ P\ge Tg-a^2\ge(19t/2-1)a^2>(25+4t)a^2
+\]
+for $t\ge7$. This also gives the density bound $2a^2/P<1/(t+1)$ stated in the introduction. In
+particular $\mu P>-P$, so $\mu\ge0$.
+
+For the upper bound, since $U,(m+d)a,T,R>0$, the right-hand side of~\eqref{eq:muP} is maximized by
+setting $S=kL$, $X=-L$, and $r=k$. One verifies directly that $UL+Ta+Ra=T(4a-1)=Tp$ and
+$(m+d)aL-Ta=da^2-(d+1)a$, whence
+\begin{equation}\label{eq:mu-upper}
+  \mu P \le kTp + da^2 - (d+1)a = P + T(6a-1) - Tp(t-k),
+\end{equation}
+using $P=T(tp-6a+1)+da^2-(d+1)a$. Since $t-k\ge 0$, $g\ge 19a$, and $T\ge\frac{7}{2}a$, we have
+$T(6a-1)<6aT<19aT-a^2\le P$, so $\mu P<2P$ and hence $\mu\le 1$. Thus $\mu\in\{0,1\}$.
+
+\emph{Step 2: Case $\mu=1$.}
+Setting $\mu=1$ in~\eqref{eq:mu-upper} yields $Tp(t-k)\le T(6a-1)$, so $p(t-k)\le 6a-1$. Since
+$2p=8a-2>6a-1$, this forces $k\in\{t-1,t\}$. When $k=t-1$, we indeed have the collision
+$g=(t-2)p+(2a-1)\in V\cap(t-1)V$.
+
+Suppose $k=t$ and put $\ell=t-r\ge 0$. Substituting $g=(4t-6)a-(t-1)$ and $H=(4t-8)a-(t-2)$
+into~\eqref{eq:X-mu}--\eqref{eq:S-mu} gives
+\begin{align*}
+  tL - S &= \bigl(6-2\ell+(m+d)v\bigr)a - 1,\\
+  X + L &= \bigl(3\ell-6-(2m+d)v\bigr)a + 1 - \ell + (m-1)v.
+\end{align*}
+From $tL-S\ge 0$ we obtain $6-2\ell+(m+d)v\ge 1$, i.e., $2\ell\le 5+(m+d)v$. Since $\ell\ge 0$ and
+$m+d\ge 6$, this forces $v\ge 0$. If $v=0$, then $\ell\le 2$, and $X+L=(3\ell-6)a+1-\ell\le -1<0$,
+contradicting $X+L\ge 0$. If $v\ge 1$, multiplying $X+L$ by $2$ and substituting $2\ell\le 5+(m+d)v$
+(as $3a-1>0$) gives
+\[
+  2(X+L) \le \bigl(3-(m-d)v\bigr)a - 3 + (m-d-2)v = \bigl(3-(m-d)v\bigr)(a-1) - 2v < 0,
+\]
+since $m-d\ge 5$ and $v\ge 1$. Thus $\mu=1$ produces a collision only for $k=t-1$.
+
+\emph{Step 3: Case $\mu=0$.}
+Write $w=-v$ and $z=(m+d)w+1-2r-k$. (In this step $w$ and $z$ vary with $(r,v)$; the quantities
+$w$ and $z$ of the statement appear below as $w_0$ and $z'(w_0)$.) Substituting
+into~\eqref{eq:X-mu}--\eqref{eq:S-mu} gives
+\begin{align}
+  S &= za,\label{eq:S0}\\
+  X &= (mw-r+z)a + r - (m-1)w = (mw-r+z)L + (w+z),\label{eq:X0}\\
+  kL - X &= (dw+1-r-2z)L - (w+z).\label{eq:kLX0}
+\end{align}
+From $S=za\ge -L=-(a-1)$, we get $z\ge 0$. Then $(m+d)w = k+2r+z-1 \ge 2-2+0-1 = -1$; since $m+d\ge
+6$, this forces $w\ge 0$. Substituting $r=((m+d)w+1-k-z)/2$ into $dw+1-r-2z$ rewrites the box
+inequality $kL-X\ge 0$ as
+\begin{equation}\label{eq:last}
+  \frac{k+1-(m-d)w-3z}{2}\,L \ge w+z.
+\end{equation}
+
+\emph{Necessity of~\eqref{eq:coll-hit}.}
+Reduce $z$ to its least nonnegative residue $z'(w)$ modulo two and increase $r$ by $(z-z'(w))/2$.
+This preserves $2r+z=(m+d)w+1-k$ and $r\ge-1$, and \eqref{eq:last} remains valid, since its left
+side does not decrease while its right side does not increase. With this parity
+choice, $r\ge-1$ is equivalent to $(m+d)w+1-k\ge-2$, or $w\ge w_0:=\lceil(k-3)/(m+d)\rceil$.
+Increasing $w$ by one decreases the numerator on the left of~\eqref{eq:last} by at least
+$(m-d)-3\ge2$ and never decreases $w+z'(w)$. Thus~\eqref{eq:last} must hold at $w_0$,
+giving~\eqref{eq:coll-hit}.
+
+\emph{Sufficiency of~\eqref{eq:coll-hit}.}
+Take $w=w_0$, let $z$ be the prescribed parity residue, and put $r=((m+d)w+1-k-z)/2$, $v=-w$,
+$u=r-mw$. Then $r\ge-1$. When $w=0$, condition~\eqref{eq:coll-hit} excludes $k=2$ and leaves $k=3$,
+for which $r=-1$, $X=L$ and $S=0$.
+
+For $w\ge1$, inequality~\eqref{eq:last} gives $dw+1-r-2z\ge1$, hence $r\le dw-2z\le w$. It also
+gives $k\ge(m-d)w+1+3z>w$. Now $mw-r+z\ge(m-d)w+3z>0$, so~\eqref{eq:X0} and~\eqref{eq:kLX0} show
+$0<X\le kL$. Finally $S=za\in\{0,a\}\subseteq[-L,kL]$. Proposition~\ref{prop:box} proves
+sufficiency.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Part~(a) was proved in Proposition~\ref{prop:first-pt}(i). For part~(b), assume $3\notin K$.
+
+\emph{Necessity.}
+Suppose $a\in\mathcal{A}(K)$ with $W_K(a)=V(a;M,D,H)$. Propositions~\ref{prop:recovery},
+\ref{prop:first-pt}(ii), \ref{prop:second-pt}(ii), and~\ref{prop:req-lengths} establish conditions~1
+and~2 together with $g=(4t-6)a-(t-1)$, $H=g-2a+1$, and $D=g+a$. Let $M^*=mg+da+1$ be the row spacing
+prescribed by Table~\ref{tab:branches}. By Proposition~\ref{prop:coverage},
+$[2g+a+1,\,a+M^*-1]\subseteq\bigcup_{k\in K} kV_0$, whereas Proposition~\ref{prop:exclude-M} shows
+$a+M^*\notin\bigcup_{k\in K} kV_0$. Hence $N(V_0)=a+M^*$, so Proposition~\ref{prop:recovery} forces
+$M=M^*$. Finally, by Lemma~\ref{lem:criterion}, $\overline{V}$ has no $k$-term collision for any
+$k\in K$, so Proposition~\ref{prop:collisions} forces condition~3.
+
+\emph{Sufficiency.}
+Suppose conditions~1--3 hold, and define $(M,D,H)$ by~\eqref{eq:unique-params}. As noted in
+Section~\ref{sec:spacing}, $(M,D,H)$ is admissible. By Proposition~\ref{prop:collisions} and
+condition~3 (together with $t-1\notin K$), $\overline{V}\cap k\overline{V}=\emptyset$ for all $k\in
+K$. By Proposition~\ref{prop:coverage}, every integer in $[a,a+P-1]\setminus V$ lies in
+$\bigcup_{k\in K} kV$. Lemma~\ref{lem:criterion} therefore yields $W_K(a)=V(a;M,D,H)$, so
+$a\in\mathcal{A}(K)$. Uniqueness of $(M,D,H)$ follows from Proposition~\ref{prop:recovery}.
+\end{proof}
+
+\section{Sharp stabilization}\label{sec:stability}
+
+For $3\notin K$, the interval description gives an explicit point beyond which membership is constant.
+
+\begin{corollary}[Sharp stabilization]\label{cor:sharp}
+Let $K\subseteq\Z_{\ge 2}$ be finite and nonempty with $3\notin K$, and put $t=\max K$. Then
+membership of $a$ in $\mathcal{A}(K)$ is constant for all $a\ge\max(2,\lceil t/4\rceil)$. Moreover,
+there are infinitely many $t$ and sets $K$ with $\max K=t$ for which membership changes at $a=\lceil
+t/4\rceil$.
+\end{corollary}
+
+\begin{proof}
+If condition~1 of Theorem~\ref{thm:main}(b) fails, then $\mathcal{A}(K)=\emptyset$ and the assertion
+is trivial. Assume condition~1 holds (in particular $t\ge 7$).
+
+For each consecutive pair $k<k'$ in $K$ with $k\ge 5$, put $s_k=4k-6+2\chi_k-k'$. If $s_k\le 0$,
+then~\eqref{eq:gap-test} fails for all $a\ge 2$ and $\mathcal{A}(K)=\emptyset$. Otherwise $s_k\ge
+1$, and~\eqref{eq:gap-test} imposes the lower bound $a\ge\lceil(k-1-\chi_k)/s_k\rceil$. Using $k'\le
+t$ and $\chi_k\ge 0$, we have
+\[
+  4(k-1-\chi_k) \le 4(k-1-\chi_k) + 6\chi_k + (t-k') = t + 2 + s_k,
+\]
+and therefore
+\[
+  \frac{k-1-\chi_k}{s_k} \le \frac{t+2+s_k}{4s_k}.
+\]
+If $s_k=1$, the left-hand side is an integer at most $\lfloor(t+3)/4\rfloor=\lceil t/4\rceil$. If
+$s_k\ge 2$, then $(t+2+s_k)/(4s_k) = (t+2)/(4s_k)+1/4\le(t+4)/8\le t/4$ (since $t\ge 4$), so its
+ceiling is at most $\lceil t/4\rceil$. Hence every lower bound from condition~2 is at most $\lceil
+t/4\rceil$.
+
+For condition~3, fix $k\in K$. If $B_k\le 0$, then~\eqref{eq:coll-test} holds for all $a\ge 2$.
+Since $3\notin K$, $w=0$ occurs only at $k=2$ (where $B_2=0$). If $B_k\ge 1$, then $w\ge 1$, so
+$z\in\{0,1\}$ satisfies $z\le w$ and $B_k\ge 1$ yields
+\[
+  t \ge k \ge (m-d)w + 1 + 3z \ge 5w + 1 + 3z = 4(w+z) + (w-z) + 1 \ge 4(w+z) + 1.
+\]
+Thus $w+z+1\le\lfloor(t+3)/4\rfloor=\lceil t/4\rceil$. Because $B_k\ge 1$,
+condition~\eqref{eq:coll-test} fails for every $a\ge 1+w+z$, and hence fails for all $a\ge\lceil
+t/4\rceil$. Combining conditions~2 and~3, membership in $\mathcal{A}(K)$ is constant for all
+$a\ge\max(2,\lceil t/4\rceil)$.
+
+To show sharpness, for any integer $j\ge 12$ let
+\[
+  K = \{2,4,5,7,8\} \cup [10,j-2] \cup \{j,\, 4j-7\}.
+\]
+Then $t=4j-7$, $\lceil t/4\rceil=j-1$, and the structural conditions in~\eqref{eq:third-struct}
+below hold. Proposition~\ref{prop:third-branch}, which uses only Theorem~\ref{thm:main} and
+Proposition~\ref{prop:collisions}, shows that no length in $K$ collides. All gaps before $(j,4j-7)$
+are at most two and pass~\eqref{eq:gap-test} already at $a=2$. In the last gap $\chi_j=0$, so the
+condition becomes $a\ge j-1$. This gives $\mathcal A(K)=[\lceil t/4\rceil,\infty)$.
+\end{proof}
+
+\section{The third row spacing and sparse sum-length sets}\label{sec:sparse}
+
+The spacing $M=7g-a+1$ admits a particularly short description of all collisions.
+
+\begin{proposition}[Characterization of the third branch]\label{prop:third-branch}
+On the branch $(m,d)=(7,-1)$ with the parameters~\eqref{eq:unique-params} and $t\ge9$, the colliding
+lengths in $[2,t]$ are exactly $\{3,9,t-1\}$ for every $a\ge2$. Consequently, for $3\notin K$, we
+have $a\in\mathcal A(K)$ on this branch if and only if
+\begin{equation}\label{eq:third-struct}
+  \{2,4,5,7\} \subseteq K \subseteq [2,t]\setminus\{3,9,t-1\}, \qquad K\cap\{6,8\}\ne\emptyset,
+\end{equation}
+and the gap inequalities~\eqref{eq:gap-test} hold. In particular, $t\ge 10$ is necessary, and
+whenever $\mathcal{A}(K)\ne\emptyset$ on this branch it is an infinite ray $[a_0,\infty)$.
+\end{proposition}
+
+\begin{proof}
+Proposition~\ref{prop:collisions} gives collisions at $3$ and $t-1$, and none at $2$.
+For $k\ge4$ we have $w\ge1$ and $r=(6w+1-k-z)/2\ge-1$. Since $B_k=1-w-r-2z$,
+a positive $B_k$ requires $w=1$, $r=-1$ and $z=0$. This gives $k=9$,
+and indeed $B_9=1$ and $w+z=1$. Thus condition~3 excludes exactly $9$ once condition~1 holds on this
+branch. Condition~1 itself excludes $t=7,8$, and $t=9$ now fails. This gives~\eqref{eq:third-struct}
+and the assertion about rays follows from the gap test.
+\end{proof}
+
+\begin{example}
+Let $K=\{2,4,5,7,8,t\}$ with $t\ge 10$. By Proposition~\ref{prop:third-branch}, the sole effective
+constraint is $(28-t)a\ge6$ from the gap $(8,t)$, since $\chi_8=1$. Thus
+\[
+\begin{array}{@{}c|cccc@{}}
+  t & 10\text{ through }25 & 26 & 27 & 28\text{ and above} \\ \midrule
+  \mathcal{A}(K) & [2,\infty) & [3,\infty) & [6,\infty) & \emptyset
+\end{array}
+\]
+\end{example}
+
+Once $t-1$ is excluded, no length above $9$ obstructs this branch through a collision. We can
+therefore optimize $t$ by tracking just the gaps.
+
+\begin{corollary}[Extremal length on the third branch]\label{cor:max}
+Fix an integer $a\ge 2$. Among all $n$-element sets $K$ with $3\notin K$ and $a\in\mathcal{A}(K)$ on
+the branch $(m,d)=(7,-1)$ \textup{(}$n\ge 6$\textup{)}, the maximum possible value of $t=\max K$ is
+$T_n$, defined recursively by
+\[
+  T_6 = 28 - \lceil 6/a\rceil, \qquad
+  T_{j+1} = 4T_j - 6 - \lceil (T_j-1)/a\rceil \qquad (j\ge 6).
+\]
+This maximum is attained by $K_n^*=\{2,4,5,7,8,T_6,\dots,T_n\}$. At $a=2$, the successive maxima are
+$T_6=25$, $T_7=82$, $T_8=281$, $T_9=978,\dots$.
+\end{corollary}
+
+\begin{proof}
+Define $\phi_e(k)=4k-6+2e-\lceil(k-1-e)/a\rceil$ for $e=0,1$. The gap test is
+$k'\le\phi_{\chi_k}(k)$. For every $k$,
+\[
+ \phi_0(k)<\phi_1(k)<\phi_0(k+1).
+\]
+Indeed, the first difference is at least two and the second is $2-\lceil
+k/a\rceil+\lceil(k-2)/a\rceil\ge1$ since $a\ge2$.
+
+List $K$ as $l_1<\cdots<l_n$. By~\eqref{eq:third-struct}, $l_5\le8=:T_5$ and $l_6\le\phi_1(8)=T_6$.
+The sequence $T_j$ has successive differences at least two, since $T_6\ge25$ and
+$\phi_0(k)-k\ge2k-6$ for $k\ge25$. Assume $l_r\le T_r$ for $5\le r\le j$ with $6\le j<n$. If
+$l_j=T_j$, then $l_{j-1}\le T_{j-1}\le l_j-2$, so $\chi_{l_j}=0$ and
+$l_{j+1}\le\phi_0(T_j)=T_{j+1}$. Otherwise $l_{j+1}\le\phi_1(T_j-1)<T_{j+1}$.
+
+The proposed set $K_n^*$ satisfies~\eqref{eq:third-struct} and attains equality in the gap test in
+the form $k'\le\phi_{\chi_k}(k)$ from $8$ onward. The two earlier steps $5\to7$ and $7\to8$ pass for
+all $a\ge2$, proving attainability.
+\end{proof}
+
+For fixed $a$, write $\theta=4-1/a$. The recurrence gives $\theta T_j-7\le T_{j+1}\le\theta T_j$.
+Since $T_6>7/(\theta-1)$, iteration gives $T_n=\Theta(\theta^n)$. In particular, $O(\log t)$ lengths
+suffice along this family.
+
+\begin{example}[Opponent-splits heap games with quadratic least period]\label{ex:game-period}
+In the game of~\cite{games}, let $u\ge1$ be the minimum part size and $a\ge2u$ the minimum playable
+heap size. The mover selects a playable heap, the opponent splits it without discards into $k$ parts
+for some $k\in K$, and the mover keeps one part. If $a\in\mathcal A(K)$ on the third branch, the two
+smallest lengths are $2$ and $4$. The value at $n\ge u$ is given by the following special case of
+Corollary~3.2 of~\cite{games}.
+\[
+ E(n-u)=\ind_{W_K(a)}(n)+\ind_{\{2a-1\}\cap[a,4u-1]}(n).
+\]
+For completeness, let $e(n)=E(n-u)$ be zero for $n<a$; for $n\ge a$, let $e(n)$ be the least
+nonnegative integer $v$ such that some split of $n$ has no part of value $v$.
+Induction gives $e(n)>0$ exactly on $W_K(a)$, since a split into positive-valued
+parts is precisely a representation by accepted terms.
+For $n\in[a,2a-2]$, a split into two parts below $a$ (each of value $0$) avoids the value $1$.
+For an accepted
+$n\ge\max(2a-1,4u)$ put $y=\max(a,3u)$. Then $y\in[a,2a-1]$ is accepted,
+so $n-y\ge u$ is not. Express $y$ as a sum of three integers in $[u,a-1]$.
+Together with $n-y$ they give a four-part split avoiding the value $1$.
+The only remaining case is $a=2u$, $n=4u-1$. Every split is into two parts, one below $a$ and one
+in $[a,2a-2]$, which gives the value $2$.
+
+By Lemma~\ref{lem:least}, its least eventual period is
+\[
+  P = (a-1)(7g-a+1) + H = (28t-43)a^2 - (31t-43)a + 6(t-1).
+\]
+If $a>2u$, the exception set is empty, and in the periodic extension of $V$ to $\Z$ the largest
+accepted integer below $a$ is $a-H<0<u$, so the nim-value is purely periodic from $u$ onward. If
+$a=2u$, the unique heap of nim-value~$2$ is $2a-1$, so the earliest start of periodicity is $2a$.
+
+For example, let $t=14$, $K=[2,14]\setminus\{3,9,13\}$, $u=1$ and $a=2$. Then $g=87$, $H=84$,
+$D=89$, $M=608$ and $P=692$. The winning residues are $2,3,7,87,91,92,176,610$. Although $3$ and
+$695$ are congruent modulo $692$, their values are $2$ and $1$. The two-heap position $(3,695)$ is a
+win. Indeed, if the bitwise exclusive OR of the heap values is nonzero, one can lower a single value
+so that the exclusive OR becomes zero, by choosing a heap whose value has a $1$ in the leading bit
+of this exclusive OR.
+Every split offers that smaller value. From zero the opponent can split the selected
+heap so as to omit its old value, forcing a nonzero result. Induction proves the claim.
+\end{example}
+
+\section{Applications to prescribed families and finite classification}\label{sec:applications}
+
+\begin{proposition}[Complete classification of the five-length family]\label{prop:five-length}
+For $t\ge 11$, let $K_t=\{2,4,5,10,t\}$. Allowing all admissible triples $(M,D,H)$, the set
+$\mathcal{A}(K_t)$ is given completely by Table~\ref{tab:Kt}.
+\end{proposition}
+
+\begin{table}[ht]
+\centering
+\caption{The threshold sets $\mathcal{A}(K_t)$ for $K_t=\{2,4,5,10,t\}$ ($t\ge 11$).}\label{tab:Kt}
+\begin{tabular}{@{}ll@{}}
+\toprule
+$t$ & $\mathcal{A}(K_t)$ \\
+\midrule
+$12,14,16,17,18,20,22,23,24,26,28,29$ & $[2,\infty)$ \\
+$30,\; 32$ & $[3,\infty),\; [5,\infty)$ respectively \\
+$13,\; 21,\; 27$ & $\{2\}$ \\
+$19,\; 25,\; 31$ & $[2,3],\; [2,4],\; [3,5]$ respectively \\
+$11,\; 15,\; 33$, and all $t\ge 34$ & $\emptyset$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+For $t=11$, condition~1 fails since $t-1=10\in K_{11}$. For $t\ge 12$, condition~1 holds with
+$(m,d)=(6,0)$ ($M=6g+1$). The gap inequality at $(5,10)$ is $6a\ge 3$ (automatic), while $(10,t)$
+($\chi_{10}=0$) gives $(34-t)a\ge 9$. This excludes all $t\ge 34$ and imposes $a\ge 2$ for $t\le
+29$, $a\ge 3$ for $t\in\{30,31\}$, $a\ge 5$ for $t=32$, and $a\ge 9$ for $t=33$.
+
+For collisions on branch $(6,0)$, we have $d=0$, so in the proof of
+Proposition~\ref{prop:collisions} a positive $B_k$ at $w\ge 1$ requires $r\le -2z$. Since $r\ge -1$
+and $z\in\{0,1\}$, this forces $z=0$ and $r\in\{0,-1\}$, corresponding to
+$k=6w+1-2r\in\{6w+1,6w+3\}$. Thus the only colliding lengths above $3$ (other than $t-1$) are
+\begin{align*}
+  k &= 6w+1 && (B_k=1,\;\text{collides iff } a\ge w+1),\\
+  k &= 6w+3 && (B_k=2,\;\text{collides iff } 2a\ge w+2),
+\end{align*}
+for $w\ge 1$. The fixed lengths $2,4,5,10$ never collide. Combining the gap lower bound with the
+collision upper bound on $t$ yields every row of Table~\ref{tab:Kt} (at $t=15$, $w=2$ gives $a\le
+1$; at $t=33$, $w=5$ gives $a\le 3$ against $a\ge 9$).
+\end{proof}
+
+\begin{proposition}[All subsets through $16$]\label{prop:through16}
+Among the $4{,}096$ sets $K$ satisfying $\{2,4\}\subseteq K\subseteq\{2,4,5,\dots,16\}$, exactly
+$307$ satisfy $\mathcal{A}(K)=[2,\infty)$. Of these, $115$ lie on the branches $(6,0)$
+and $(6,1)$ combined. The remaining $192$ lie on the branch $(7,-1)$ and are given by
+\begin{equation}\label{eq:192}
+  K = \{2,4,5,7,t\} \cup J \cup E, \qquad 10\le t\le 16, \quad \emptyset\ne J\subseteq\{6,8\}, \quad
+  E\subseteq[10,t-2].
+\end{equation}
+For the remaining $3{,}789$ sets, the smallest threshold $a\ge 2$ outside $\mathcal{A}(K)$ is $a=2$,
+$3$, or $4$ for $3{,}681$, $106$, and $2$ sets, respectively.
+\end{proposition}
+
+\begin{proof}
+By Corollary~\ref{cor:sharp} membership stabilizes by $a=4$. Let $N_A$ count sets passing every
+threshold from $2$ through $A$. Once condition~1 holds, the only gap restriction at $a=2$ is that
+the successor of $5$ be at most $14$. Indeed, if $6\in K$, then $\chi_6=1$ and its successor can be
+as large as $18$. For $k\ge7$ we have $g_k\ge g_7>16a$ at $a=2$. A gap passing at $2$ passes at
+every larger threshold.
+
+\[
+\begin{array}{@{}lrrr@{}}
+\toprule
+ (m,d)&N_2&N_3&N_4\\ \midrule
+ (6,0)&193&113&113\\
+ (6,1)&30&4&2\\
+ (7,-1)&192&192&192\\ \midrule
+ \text{Total}&415&309&307\\ \bottomrule
+\end{array}
+\]
+
+For $(6,0)$, the collision test above leaves
+$\Lambda=\{6,8,10,11,12,13,14,16\}$ as possible lengths beyond $5$ at $A=2$. At $A=3,4$ delete $13$
+as well. For each maximum $t\in\Lambda$ with $t\ge7$ there are $2^{|\Lambda\cap[6,t-2]|}$ choices,
+since $t-1$ is forbidden. Subtract the single choice with successor $16$ immediately after $5$. Thus
+the first count is $2+4+4+8+16+32+128-1=193$, and the other two are $2+4+4+8+32+64-1=113$.
+
+For $(6,1)$, $7$ is required and $6,8$ are absent. Substitution in~\eqref{eq:coll-test} gives the
+possible lengths above $7$ for $A=2,3,4$ respectively as
+\[
+ \{9,11,12,14,16\},\qquad \{12,14\},\qquad \{12\}.
+\]
+Count one choice with $t=7$ and apply the same subset count to each larger maximum. This gives
+$1+1+2+2+8+16=30$, then $1+1+2=4$ and $1+1=2$.
+
+For $(7,-1)$, Proposition~\ref{prop:third-branch} gives precisely~\eqref{eq:192}. All gaps pass at
+$2$, and the three choices of $J$ give $3(1+1+2+4+8+16+32)=192$ sets. Hence $N_4=307$. The first
+failures at $2,3,4$ number $4096-N_2$, $N_2-N_3$ and $N_3-N_4$, respectively.
+\end{proof}
+
+Among the $299$ sets in Proposition~\ref{prop:through16} with $|K|\le5$,
+exactly $26$ satisfy $\mathcal{A}(K)=[2,\infty)$. For the others, the first failure
+occurs at $a=2,3,4$ in $263$, $9$, and $1$ cases, respectively.
+The script \path{verification/v3_slice.py} verifies these counts and checks the $26$
+sets against an explicit list grouped by largest element.
+
+\subsection*{Two intervals and a linear period}
+
+Suppose $2\in K$ and $3,4\notin K$. The first two accepted runs then both have
+length $a$. Indeed, for $I=[a,2a-1]$, the interval $2I$ ends at $4a-2$, and the next
+possible sum using a term outside $I$ is at least $5a-1$. Thus the second run is
+$J=[4a-1,5a-2]$. Including $4$ would instead exclude $4a$ through $5a-2$ by $4I$,
+leaving only $4a-1$ in $J$. The next proposition characterizes when the two runs
+repeat periodically.
+
+\begin{proposition}[Two intervals]\label{prop:two-intervals}
+Let $K=\{2\}\cup K'$, where $K'$ is a finite nonempty subset of $\Z_{\ge5}$.
+Put $u=\min K'$, $t=\max K'$ and $Q=(5t-1)a-(2t-1)$. For each $a\ge2$,
+\begin{equation}\label{eq:two-intervals}
+ W_K(a)=\bigl([a,2a-1]\cup[4a-1,5a-2]\bigr)+Q\Z_{\ge0}
+\end{equation}
+if and only if $u\in\{5,6\}$ and
+\begin{equation}\label{eq:two-links}
+ k'a\le k(5a-2)+1
+ \qquad\text{for each consecutive pair } k<k' \text{ in } K'.
+\end{equation}
+Whenever~\eqref{eq:two-intervals} holds, $Q$ is the least eventual period.
+For fixed $K$, the formula holds for every $a\ge2$ if and only if $u\in\{5,6\}$
+and $k'\le4k$ for all such pairs. It holds for all sufficiently large $a$ if and only if
+$u\in\{5,6\}$ and $k'\le5k-1$ for all such pairs.
+\end{proposition}
+
+\begin{proof}
+Write $B=I\cup J$. Since $J=I+(3a-1)$, the sums using exactly $j$ terms from $J$
+and $k-j$ from $I$ fill
+\[
+ [ka+j(3a-1),\,k(2a-1)+j(3a-1)].
+\]
+For $k\ge5$ these intervals overlap or touch, as $k(a-1)+1\ge3a-1$. Hence
+\[
+ kB=[ka,k(5a-2)]\quad(k\ge5),\qquad
+ 2B=[2a,4a-2]\cup[5a-1,7a-3]\cup[8a-2,10a-4].
+\]
+All these sums for $k\in K$ lie in $[a,a+Q-1]$, since $a+Q-1=t(5a-2)$,
+and none lies in $B$. Since the interval contains exactly one representative of each
+residue modulo $Q$, this rules out modular collisions. By Lemma~\ref{lem:criterion}
+it remains to cover the complement of $B$ in the first period. Only terms of $B$
+can contribute to such sums.
+
+If $u=5$ or $6$, then $5a-1\le ua\le7a-2$. Under~\eqref{eq:two-links} the intervals
+$kB$ for $k\in K'$ therefore extend the second interval of $2B$ through $a+Q-1$
+without a gap. Together with $[2a,4a-2]$ this gives the required coverage.
+Conversely, if $u\ge7$, the integer $7a-2$ is uncovered. If~\eqref{eq:two-links}
+fails, then $k(5a-2)+1$ is too large for any sum of at most $k$ terms and too
+small for any sum of at least $k'$ terms. These points lie outside $B$ in the
+first period.
+
+To see minimality, suppose $0<d<Q$ is an eventual period. If $5a-2+d<Q$,
+translation by $d$ takes the last point of $J$ into the following gap.
+Otherwise $5a-2<a+d<a+Q$, since $Q\ge10a$, and translation takes the first
+point of $I$ into that gap. Either contradiction occurs in arbitrarily late copies.
+
+Finally, \eqref{eq:two-links} reads $(5k-k')a\ge2k-1$. At $a=2$ this is equivalent
+to $k'\le4k$, which suffices for every larger $a$. For all sufficiently large $a$, the
+inequality holds exactly when $5k-k'>0$. A common threshold exists because there
+are only finitely many pairs.
+\end{proof}
+
+For example, $K=\{2,5,23\}$ gives $2a\ge9$ in~\eqref{eq:two-links}, so the
+two-interval formula starts at $a=5$.
+
+\section{Conclusions and open questions}\label{sec:remarks}
+
+Theorem~\ref{thm:main} and Proposition~\ref{prop:two-intervals} give examples with quadratic and
+linear least periods. For which other thresholds and length sets is $W_K(a)$ eventually periodic? Can its least period grow faster than quadratically with $a$ for fixed
+$K$?
+
+When $3\in K$, Theorem~\ref{thm:main}(a) makes $\mathcal A(K)$ finite. For example,
+$K=\{2,3,4,7,9\}$ gives just two candidates. At $a=2$, $(M,D,H)=(427,76,65)$ passes the
+finite tests. At $a=3$, $(130,85,42)$ violates~\eqref{eq:admissible}. Thus $\mathcal A(K)=\{2\}$.
+Must $\mathcal A(K)$ still be an interval? Can $|\mathcal A(K)|$ be arbitrarily large?
+
+\appendix
+\section{Computer checks}\label{sec:comp}
+\emph{Finite checks.}
+In \path{supplementary.zip}, \path{verification/two_squares_check.py} tests the criteria against
+direct sums for $36{,}860$ pairs $(K,a)$ with $3\notin K$ and $1{,}917$ with $3\in K$.
+It also compares the collision criterion with the box test in $3{,}672$ cases.
+The file \path{verification/classification_16.csv} lists all $4{,}096$ sets of
+Proposition~\ref{prop:through16}. For Proposition~\ref{prop:two-intervals},
+\path{verification/v3_slice.py} also compares two candidate periods with the greedy
+recursion for $685$ pairs $(K,a)$.
+
+\emph{Lean formalization.}
+The archive \path{lean_source.zip} contains Lean proofs of all 21 numbered theorems, lemmas,
+propositions, and corollaries, including both directions and uniqueness in
+Theorem~\ref{thm:main}(b). Proposition~\ref{prop:coverage} uses only conditions~1 and~2.
+Lean's kernel checks the count in Proposition~\ref{prop:through16} independently of the CSV.
+The classification proof does not use this count. Proposition~\ref{prop:two-intervals},
+including the least eventual period and both threshold criteria, is also formalized. The proofs (Lean~4.19.0, Mathlib
+\texttt{c44e0c8}) exclude the density discussion and the growth estimate after
+Corollary~\ref{cor:max}. See \path{THEOREMS.md} for the correspondence.
+
+\section*{Declaration of Generative AI Use}
+OpenAI's Codex assisted with mathematical exploration, proof checking and revision,
+drafting, computational tests, and Lean formalization.
+Anthropic's Claude assisted with auditing the results and formalizing the collision lengths in Proposition~\ref{prop:third-branch}.
+Google's Gemini assisted with English editing.
+The author takes full responsibility for the paper.
+
+\begin{thebibliography}{9}
+\raggedright
+\setlength{\itemsep}{3pt}
+
+\bibitem{vBB1}
+D.~van Berkel and W.~Bosma,
+\emph{On $t$-sumfree sequences},
+preprint, \href{https://arxiv.org/abs/2609.16843v2}{arXiv:2609.16843v2} (2026).
+
+\bibitem{CF}
+N.~J.~Calkin and S.~R.~Finch,
+\emph{Conditions on periodicity for sum-free sets},
+Experiment.\ Math.\ \textbf{5} (1996), 131--137.
+\href{https://doi.org/10.1080/10586458.1996.10504584}{doi:10.1080/10586458.1996.10504584}.
+
+\bibitem{games}
+M.~Kono,
+\emph{Who splits the heap? A three-value theorem and an inverse digit theorem},
+companion manuscript, December~2026.
+\href{https://doi.org/10.5281/zenodo.25673747}
+{doi:10.5281/zenodo.25673747}.
+
+\bibitem{LS}
+T.~\L uczak and T.~Schoen,
+\emph{On infinite sum-free sets of natural numbers},
+J.\ Number Theory \textbf{66} (1997), 211--224.
+\href{https://doi.org/10.1006/jnth.1997.2169}{doi:10.1006/jnth.1997.2169}.
+
+\bibitem{Sh}
+O.~Shtrezi,
+\emph{The greedy $3$-sumfree sequence $S_{1,g,g+1}$},
+preprint, \href{https://arxiv.org/abs/2606.17447v1}{arXiv:2606.17447v1} (2026).
+
+\end{thebibliography}
+
+\end{document}

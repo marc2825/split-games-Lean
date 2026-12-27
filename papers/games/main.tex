@@ -1,0 +1,1179 @@
+% Main document for Overleaf. Compile with pdfLaTeX, XeLaTeX, or Tectonic.
+\documentclass[11pt,a4paper,reqno]{amsart}
+
+\usepackage[vmargin=25.5mm,hmargin=27mm,headheight=14pt,headsep=7mm]{geometry}
+\usepackage{amssymb,booktabs,array,enumitem,needspace}
+\usepackage[hidelinks]{hyperref}
+
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\mex}{\operatorname{mex}}
+\newcommand{\xor}{\mathbin{\oplus}}
+\newcommand{\ind}{\mathbf{1}}
+
+\emergencystretch=1.5em
+\allowdisplaybreaks[1]
+\widowpenalty=10000
+\clubpenalty=10000
+
+\title[Who splits the heap?]{Who splits the heap?\\
+  A three-value theorem and an inverse digit theorem}
+
+\hypersetup{
+  pdfauthor={Masahiro Kono},
+  pdftitle={Who splits the heap? A three-value theorem and an inverse digit theorem},
+  pdfkeywords={Combinatorial games, heap-splitting games, nim-values, enforce operator,
+    base-b expansions, greedy sum-free sets}
+}
+
+\author{Masahiro Kono}
+\address{The University of Tokyo, Tokyo, Japan}
+\email{marckono2825@g.ecc.u-tokyo.ac.jp}
+\email{marckono2825@gmail.com}
+\date{Version 1.0.0, December 2026}
+
+\subjclass[2020]{Primary 91A46; Secondary 11B75, 11A63}
+\keywords{Combinatorial games, heap-splitting games, nim-values, enforce operator, base-$b$
+expansions, greedy sum-free sets}
+
+\begin{document}
+
+\begin{abstract}
+In each turn, the player to move selects a heap, one of the two players splits it into several
+parts, and the other player chooses one part to keep; the remaining parts leave the game.
+A finite set of rules specifies the allowed numbers of parts and the cost of each split.
+We determine how reversing the order of play changes the nim-values.
+When the opponent splits, every value is at most two. A greedy recursion determines the positive
+support, and an explicit formula locates all heaps of value two.
+When the mover splits, we characterize the rules for which the value counts trailing nonzero digits
+of a block index, up to an additive constant on the positive blocks.
+The first gap among totals formed from terminal parts determines the block length.
+For the separate candidate with block length $q$ one more than the largest such total
+and base $b$ the maximum arity, the first $bq$ values suffice.
+For every $b\ge3$ this bound is sharp over abstract rules.
+We also classify all binary moves that preserve the values of pure three-way splitting.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+A move begins by choosing a heap and ends with just one part of it left in play. Who should split
+the heap, and who should choose the surviving part? Even for a split into two positive parts,
+exchanging these roles changes the answer substantially.
+When the opponent splits and the mover chooses~\cite{yuki}, the nim-values are at most two and eventually have period five.
+In Dieser's \emph{Break and Take}~\cite{dieser}, the mover splits and
+the opponent chooses. A heap of $n$ stones then has nim-value $v_2(n)$, the exponent of $2$ in $n$.
+
+We allow splits into different numbers of parts (arities), each rule having its own cost, the
+amount by which a split decreases the total size. The mover always chooses the heap. The
+split and the choice of a part together constitute one turn, and normal play applies. The two
+protocols differ in the order of the quantifiers; see Table~\ref{tab:protocols}. This distinction is
+related to the comply/constrain games of Smith and St\u{a}nic\u{a}~\cite{SS02} and the enforce
+operator of Abuku et al.~\cite{AKKLSSY}. We give a direct proof (Proposition~\ref{prop:xor}) that
+the usual nim-sum criterion holds even when the heaps use different rules and different orders of
+play.
+
+When the opponent splits, the bound of two observed for binary splitting persists for every rule
+set.
+Theorem~\ref{thm:opponent} gives a greedy recursion for the positive support and a closed formula
+for the finite set of heaps of value two. In stone coordinates without discards, the support is a
+greedy $K$-sum-free set, linking the game to the periodic sets studied in~\cite{two-sq-class}.
+
+When the mover splits, a digit formula is possible for some rule sets. Theorem~\ref{thm:inverse}
+recovers its parameters from the rules and gives a necessary and sufficient test. The key step is to
+determine which carries can occur when a heap and all its parts have the same value.
+Theorem~\ref{thm:prefix} gives a sharp finite test for a particular choice of parameters, and
+Section~\ref{sec:short} gives two shorter tests. The applications include the multiway game
+suggested by Dieser (Proposition~\ref{prop:physical}(i)) and a description, in terms of ternary
+digits, of all redundant binary moves for three-way splitting.
+Larsson~\cite[Theorems 4.1 and 4.2]{Larsson} related the ternary set with digits
+$0,1$ to restrictions on moves in a comply game avoiding arithmetic progressions.
+In Corollary~\ref{cor:ternary}, the same set indexes the costs of binary moves that preserve every
+nim-value.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{The mover's objective at a playable heap and the resulting greedy sets.}\label{tab:protocols}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Feature & Opponent splits ($E$) & Mover splits ($F$) \\
+\midrule
+Mover can force $v$ iff & Every split has a part of value $v$ & Some split has all parts of value $v$ \\
+Greedy set & $\{x:E(x)>0\}$ & $\{x:F(x)=0\}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\enlargethispage{4pt}
+\section{Rules, nim-values, and disjunctive sums}\label{sec:setup}
+
+All intervals are sets of integers: $[a,b]=\{x\in\Z:a\le x\le b\}$. For $k\ge1$ we write
+\[
+ kS=\{s_1+\dots+s_k:s_i\in S\},\qquad
+ S-T=\{s-t:s\in S,\,t\in T\}.
+\]
+Repetitions are allowed in the sumset $kS$. By contrast, $q\Z_{\ge0}$ always denotes the set
+$\{0,q,2q,\dots\}$ of nonnegative multiples of $q$, not a sumset. We write $\mex M$ for the least
+nonnegative integer outside $M$ and $\xor$ for bitwise exclusive OR.
+
+\begin{definition}\label{def:rules}
+A \emph{rule set} is a finite nonempty set $\mathcal R$ of pairs $(k,c)$ of integers with
+\emph{arity} $k\ge2$ and \emph{cost} $c\ge1$. A split of $x\in\Z_{\ge0}$ consists of a rule
+$(k,c)\in\mathcal R$ and nonnegative integers $x_1,\ldots,x_k$ satisfying
+\begin{equation}\label{eq:split}
+  x = c + x_1 + \dots + x_k.
+\end{equation}
+The player who splits chooses both the rule and the parts.
+We write $s = \min_{(k,c)\in\mathcal{R}} c$. Unless stated otherwise, extrema over $(k,c)$ are taken
+over $\mathcal{R}$.
+\end{definition}
+
+A split exists precisely when $x\ge s$, and each part is smaller than $x$. For a heap of $n$ stones
+in which every part must contain at least $m\ge1$ stones, we use the \emph{slack} $x=n-m$; we call
+$n$ and $x$ the \emph{stone coordinate} and the \emph{slack coordinate} of the heap. Discarding
+$\ell\ge0$ stones and dividing the rest into $k$ parts of sizes $n_i\ge m$ gives~\eqref{eq:split}
+with
+\[
+ x_i=n_i-m,\qquad c=(k-1)m+\ell .
+\]
+We call these \emph{physical rules}. In particular $c\ge k-1$. Smaller positive costs are allowed in
+the abstract model.
+
+\Needspace{7\baselineskip}
+\begin{definition}\label{def:nimvalues}
+Let $\mathcal{R}$ be a rule set and let $s=\min c$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item If the opponent splits, fix an integer threshold $A\ge s$. Set $E(x)=0$ for $x<A$. For $x\ge
+    A$ define
+  \begin{equation}\label{eq:def-E}
+     E(x)=\mex\{v:\text{every split of }x\text{ has a part }x_i\text{ with }E(x_i)=v\}.
+  \end{equation}
+  \item If the mover splits, set $F(x)=0$ for $x<s$. For $x\ge s$ define
+  \begin{equation}\label{eq:def-F}
+     F(x)=\mex\{v:\text{some split of }x\text{ has }F(x_i)=v\text{ for every }i\}.
+  \end{equation}
+\end{enumerate}
+\end{definition}
+
+We write $E_{\mathcal R,A}$ and $F_{\mathcal R}$ when the rules need to be specified. A heap below
+its threshold is terminal; the threshold is $A$ for $E$ and $s$ for $F$. The totals of the splits
+under a rule $(k,c)$ into terminal parts form its \emph{terminal interval}, namely $[c,c+k(A-1)]$
+for $E$ and $[c,c+k(s-1)]$ for $F$. In each recursion the set inside $\mex$ consists of the values
+the mover can guarantee for the surviving part. Both recursions are well founded since every part
+is smaller than its parent.
+
+In a disjunctive sum, the mover selects one playable heap. Its surviving part inherits the same
+rules, threshold, and protocol. The other heaps are unchanged. A player with no playable heap loses.
+
+\begin{proposition}[Disjunctive sum criterion]\label{prop:xor}
+For a position with heap values $g_1,\ldots,g_r$, the mover has a winning strategy if and only if
+\[
+  g_1 \xor g_2 \xor \dots \xor g_r \ne 0.
+\]
+\end{proposition}
+
+\begin{proof}
+Induct on the total heap size and let $X=g_1\xor\cdots\xor g_r$. If $X=0$ and a heap of value $v$ is
+played, the opponent can prevent the surviving part from having value $v$, since $v$ is excluded by
+the mex rule. In~\eqref{eq:def-E} the opponent chooses a split missing $v$. In~\eqref{eq:def-F} the
+opponent can choose a part of value different from $v$ in any proposed split. Either response leaves
+a nonzero nim-sum. A terminal position has nim-sum zero, and the player to move loses there.
+
+If $X\ne0$, choose a heap whose value $v$ has a one in the position of the highest set bit of $X$.
+Then $v'=v\xor X<v$, so the heap is playable and the mover can guarantee $v'$ by the definition of mex. The
+resulting nim-sum is zero. The induction hypothesis proves both assertions.
+\end{proof}
+
+\begin{example}\label{ex:benchmarks}
+Suppose that the mover splits each selected heap into three positive parts without discarding
+stones, that is, $m=1$ and $\mathcal R=\{(3,2)\}$. By Theorem~\ref{thm:prefix} below, heaps of $27$
+and $3$ stones have values $3$ and $1$, respectively, so the sum of these two heaps has nim-sum $2$.
+Splitting $27=21+3+3$ is a winning move: $21$ also has value $1$, so whichever part the opponent
+keeps, the resulting nim-sum is zero.
+\end{example}
+
+\section{When the opponent splits: the three-value theorem}\label{sec:opponent}
+
+Fix $\mathcal R$ and $A\ge s$. Define $W\subseteq[A,\infty)$ by the greedy recursion
+\begin{equation}\label{eq:def-W}
+  x\in W \quad\Longleftrightarrow\quad x\ge A \quad\text{and}\quad x\notin
+  \bigcup_{(k,c)\in\mathcal{R}} (c+kW).
+\end{equation}
+Because every cost $c$ is positive, membership of $x$ in $W$ depends only on $W\cap[A,x-1]$,
+so~\eqref{eq:def-W} defines $W$ uniquely. Set
+\begin{equation}\label{eq:def-DdT}
+\begin{gathered}
+  D = \min_{(k,c)\in\mathcal{R}} (kA+c), \qquad
+  d = \min\{k : (k,s)\in\mathcal{R}\},\\
+  T = [A,D-1] \setminus \bigcup_{(k,c)\in\mathcal{R}} \bigl[c,\, c+k(A-1)\bigr].
+\end{gathered}
+\end{equation}
+
+\begin{theorem}[Three-value theorem]\label{thm:opponent}
+For every $\mathcal R$ and $A\ge s$, the support of $E$ is $W$. We have $E(x)\le 2$ everywhere and
+$E(x)\le 1$ for $x\ge D$. More precisely, $E=\ind_W+\ind_R$ with $R=\{x:E(x)=2\}\subseteq T$. If
+$T\ne\emptyset$, put $u=\min T$ and $c_u=\min\{c:(k,c)\in\mathcal R,\ u\mid c\}$, with
+$\min\emptyset=\infty$. Then
+\begin{equation}\label{eq:def-R}
+  R =
+  \begin{cases}
+    T\cap[u,\,u+s-1] & \text{if } A\ge 2,\\
+    \{ju : j\ge 1,\; ju < \min(D,c_u)\} & \text{if } A=1.
+  \end{cases}
+\end{equation}
+In particular, $R=T$ whenever $s\ge d-1$, which holds for all physical rule sets.
+\end{theorem}
+
+\begin{proof}
+\emph{Support and upper bound.}
+For $x\ge A$, the mover cannot guarantee zero precisely when some split has only positive-valued
+parts. Induction on $x$ in~\eqref{eq:def-E} now gives~\eqref{eq:def-W}. The split under $(d,s)$ into
+$d-1$ zeros and $x-s$ restricts the guaranteed values to $\{0,E(x-s)\}$, so $E(x)\le2$.
+
+\emph{The tail.}
+Choose $(k,c)$ attaining $D=kA+c$. No forbidden sum in~\eqref{eq:def-W} is smaller than $D$, so
+$[A,D-1]\subseteq W$. Hence
+\[
+ [D,c+k(D-1)]=c+k[A,D-1]\subseteq c+kW
+\]
+consists of zeros of $E$. Put $U=D-A$. For every $z\ge0$, at least one of $z,z+U$ has value zero.
+Indeed, if $z\in W$, then $z+U=c+z+(k-1)A\in c+kW$ because $A\in W$.
+
+For $x>c+k(D-1)$ use $k-2$ zeros and the two parts $y,x-c-y$, taking $y=D$ or $D+U$. Both choices of
+$y$ have value zero and both remainders are nonnegative, since
+\[
+ k(D-1)+1-(D+U)=(k-2)(D-1)+(A-1)\ge0
+\]
+and $c\ge1$. The remainders differ by $U$, so one of these splits consists entirely of zeros of $E$.
+The mover cannot guarantee $1$, proving $E(x)\le1$.
+
+\emph{The exceptional set.}
+On $[A,D-1]$ the only values are $1$ and $2$. A heap $x$ in this interval has value $1$ precisely
+when some split avoids $1$. Such a split can use only terminal parts and parts from $R\cap[A,x-1]$.
+
+An all-terminal split exists in this interval precisely outside $T$, so $R\subseteq T$. Suppose
+$T\ne\emptyset$. No earlier heap has value $2$, and $u=\min T$ has no all-terminal split. Thus $u\in
+R$. Using $(d,s)$ and $D\le dA+s$ gives
+\[
+  T \subseteq [s+d(A-1)+1,\, s+d(A-1)+d-1],
+\]
+so $\max T - \min T \le d-2$.
+
+If $A\ge2$ and $x\in T$ satisfies $x<u+s$, all parts are smaller than $u$. No split avoids $1$, so
+$x\in R$. If $x\ge u+s$, then
+\[
+ 0\le x-u-s\le d-2-s<(d-1)(A-1).
+\]
+Use the rule $(d,s)$ with one part equal to $u$ and the remaining $d-1$ terminal parts summing to
+$x-u-s$. This avoids $1$, proving the first case of~\eqref{eq:def-R}.
+
+If $A=1$, then $s=1$ and $T$ consists of the integers in $[1,D-1]$ that are not costs. Every
+$r\in[1,u-1]$ occurs as a cost. For a rule $(k,c)$ with $c\le x<D$, we have $x-c<D-c\le k$. Thus
+whenever $u\mid x-c$ we may split $x$ using $(x-c)/u$ copies of $u$ and fill the remaining parts
+with zeros.
+
+For $u\nmid x$ use this construction with $c=x\bmod u$. For $u\mid x$ and $x\ge c_u$ use $c=c_u$.
+These splits avoid $1$, so $R$ consists only of multiples of $u$ below $c_u$. Conversely, at any
+such multiple $x<D$, a split avoiding $1$ would use only zeros and members of $R$, forcing its cost
+to be divisible by $u$ and smaller than $c_u$. This proves the second case.
+
+Finally, if $s\ge d-1$ and $A\ge2$, the diameter bound gives $R=T$. For $A=1$ the same hypothesis
+forces $d=2$, hence $T\subseteq\{2\}$ and again $R=T$. Every physical rule satisfies $c\ge k-1$, in
+particular $s\ge d-1$.
+\end{proof}
+
+To apply Theorem~\ref{thm:opponent} to physical stone games without discards, recall that for a
+finite nonempty set $K\subseteq\Z_{\ge 2}$ and an integer threshold $a\ge 1$, the \emph{greedy
+$K$-sum-free subset} $W_K(a)\subseteq[a,\infty)$ is defined uniquely by
+\begin{equation}\label{eq:def-WK}
+  n\in W_K(a) \quad\Longleftrightarrow\quad n\ge a \quad\text{and}\quad n\notin \bigcup_{k\in K}
+  k\,W_K(a).
+\end{equation}
+
+\begin{corollary}[Physical rules without discards]\label{cor:physical}
+Let $K\subseteq\Z_{\ge 2}$ be a finite nonempty set of allowed arities, let $m\ge 1$ be the minimum
+part size, and set $d=\min K$ and $e=\min(K\setminus\{d\})$ \textup{(}with $e=+\infty$ if
+$|K|=1$\textup{)}. Consider the opponent-splits game without discards, $\mathcal{R}=\{(k,(k-1)m) :
+k\in K\}$, playable on heaps of $n\ge a$ stones where $a\ge dm$. Then for every $n\ge m$,
+\begin{equation}\label{eq:physical-E}
+  E(n-m) = \ind_{W_K(a)}(n) + \ind_{[d(a-1)+1,\,da-1]\,\cap\,[a,\,em-1]}(n).
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+The slack threshold is $A=a-m\ge(d-1)m=s$. Adding $m$ to~\eqref{eq:def-W} gives $W+m=W_K(a)$, since
+$m+(k-1)m+\sum x_i=\sum(x_i+m)$. By Theorem~\ref{thm:opponent}, $R=T$. The interval $[A,D-1]$
+becomes $[a,da-1]$, from which we remove the terminal intervals, which become $[km,k(a-1)]$.
+Removing the interval for $d$ leaves $[d(a-1)+1,da-1]$. For $k>d$ we have
+\[
+ k(a-1)\ge(d+1)(a-1)=da-1+(a-d)\ge da-1.
+\]
+Within the remaining interval these rules therefore remove exactly the points at least $em$,
+giving~\eqref{eq:physical-E}.
+\end{proof}
+
+\begin{example}\label{ex:opponent-examples}
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item For binary splitting into positive parts~\cite{yuki}, take $m=1$, $a=2$, and $K=\{2\}$. The greedy set consists of
+    the positive integers congruent to $2,3\bmod 5$. Its pair sums are $4,5,6$ and their translates
+    by nonnegative multiples of $5$. Thus $E(n-1)$ is the indicator of these two winning residues,
+    except that $E(2)=2$ at $n=3$.
+  \item In the two-square families of~\cite[Theorem~1.1(b)]{two-sq-class}, we have $3\notin K$ and
+    $\{2,4,5\}\subseteq K$, so $d=2$ and $e=4$. (Here $m$ and $d$ are the minimum part size
+    and the least arity, not the branch parameters $(m,d)$ of~\cite{two-sq-class}.) The
+    exceptional set is $\{2a-1\}\cap[a,4m-1]$. It is nonempty exactly when $a=2m$.
+\end{enumerate}
+\end{example}
+
+\section{When the mover splits: the inverse digit theorem}\label{sec:recovery}
+
+For the mover-splits protocol write $F=F_{\mathcal R}$ and call a nim-value a \emph{color}.
+By~\eqref{eq:def-F}, color $v$ is forceable exactly when some split has all parts of color $v$. Thus
+the zero set $Z_F=\{x:F(x)=0\}$ satisfies
+\[
+ x\in Z_F\quad\Longleftrightarrow\quad
+ x\notin\bigcup_{(k,c)\in\mathcal R}(c+kZ_F).
+\]
+In stone coordinates without discards this gives $Z_F+m=W_K(m)$.
+When $K=\{b\}$ and $m=1$, Proposition~\ref{prop:physical}(i) below gives the residues
+$1,\ldots,b-1$ modulo $b(b-1)$ for the losing heap sizes.
+
+\smallskip
+\noindent\textit{A deletion game.}
+The same set $W_K(m)$ gives a losing-position test for a different order of play.
+On each turn the mover keeps one heap, deletes all others, and splits the survivor into
+$k\in K$ heaps of at least $m$ stones each, with no discards. All the parts remain in play.
+A position is losing exactly when every heap size lies in $W_K(m)$. Indeed, the largest
+heap strictly decreases at each move. By induction, a winning move must split a heap into
+parts whose sizes all lie in $W_K(m)$, and any such split wins. By the greedy recursion,
+a heap of size $n\ge m$ admits such a split exactly when $n\notin W_K(m)$.
+For $K=\{b\}$ and $m=1$ this recovers the test for all-but-one-delete Nim
+\cite[Theorem~3.2]{delete}. In the mover-splits protocol studied here, the opponent
+chooses a single part to keep.
+
+For the single rule $(3,2)$ the positive blocks have successive colors
+$1,2,2,1,3,3,1,3,3,\ldots$ and length four, with two zeros before each block.
+Indexing these blocks from zero suggests looking at the trailing run of nonzero digits in base three.
+We ask when $F$ has a digit formula of the form
+\begin{equation}\label{eq:digit}
+  f(jq+r) =
+  \begin{cases}
+    0 & \text{if } 0\le r<s,\\
+    1+\lambda_b(j) & \text{if } s\le r<q,
+  \end{cases}
+  \qquad (j\ge 0,\; 1\le s<q,\; b\ge 2).
+\end{equation}
+Here $\lambda_b(j)$ is the number of trailing nonzero digits of $j$ in base $b$, that is, the length
+of the run of nonzero digits ending at the units digit; leading zeros are understood, so
+$\lambda_b(0)=0$ and $\lambda_b(j)$ is finite. For instance, $\lambda_3(7)=2$ and
+$\lambda_3(10)=1$ since $7=(21)_3$ and $10=(101)_3$. In base two, $\lambda_2(j)=v_2(j+1)$.
+
+Given parameters $1\le s<q$, we partition $\Z_{\ge 0}$ into \emph{zero blocks} $jq+[0,s-1]$ and
+\emph{positive blocks} $B_j = jq+[s,q-1]$ ($j\ge 0$), and write $Z_0 = [0,s-1]+q\Z_{\ge 0}$ for the
+union of all zero blocks.
+
+\begin{lemma}[Forced parameters and zero-block condition]\label{lem:zero-block}
+Let $\mathcal{R}$ be a rule set, and define
+\begin{equation}\label{eq:def-Zq}
+  s = \min_{(k,c)\in\mathcal{R}} c, \qquad
+  Z = \bigcup_{(k,c)\in\mathcal{R}} \bigl[c,\, c+k(s-1)\bigr], \qquad
+  q = \min\{x\ge s : x\notin Z\}.
+\end{equation}
+If $F_{\mathcal{R}}$ admits a representation of the form~\eqref{eq:digit}, then its parameters $s$
+and $q$ must equal those in~\eqref{eq:def-Zq}. Moreover, for these parameters,
+$\bigcup_{(k,c)\in\mathcal{R}}(c+kZ_0)=\bigcup_{j\ge 0} B_j$ holds if and only if
+\begin{equation}\label{eq:zero}
+  s \le (c\bmod q) \le q-1-k(s-1) \qquad\text{for every } (k,c)\in\mathcal{R}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+In any representation with parameters $s',q'$, the first positive value occurs at $s'$. The first
+playable heap is $s=\min c$ and splits into zeros, so $s'=s$. For $s\le x\le q'$, all smaller
+zero-valued heaps lie in $[0,s-1]$. Hence $F(x)>0$ precisely for $x\in Z$ in this range, forcing
+$q'=q$.
+
+For the candidate zero set we have
+\[
+ \bigcup_{(k,c)\in\mathcal R}(c+kZ_0)=Z+q\Z_{\ge0}\supseteq [s,q-1]+q\Z_{\ge0}.
+\]
+Equality holds exactly when no terminal interval $[c,c+k(s-1)]$ meets residues $0,\ldots,s-1$
+modulo $q$, that is, when each terminal interval lies in a single positive block.
+This is~\eqref{eq:zero}.
+\end{proof}
+
+We call~\eqref{eq:zero} the \emph{zero-block condition}.
+
+Now consider splits whose parts all lie in positive blocks. If a rule $(k,c)\in\mathcal{R}$ is
+applied to parts in $B_{j_1},\dots,B_{j_k}$, the resulting totals fill the interval $(\sum_{i=1}^k
+j_i)q + J_{k,c}$, where
+\[
+  J_{k,c} = [ks+c,\, k(q-1)+c].
+\]
+A nonnegative integer $p$ is called a \emph{carry} of $(k,c)$ if $J_{k,c}\cap B_p\ne\emptyset$; a
+split with parts in $B_{j_1},\dots,B_{j_k}$ whose total lies in $(\sum_i j_i)q+B_p$ then lands in
+the block $B_{\sum_i j_i + p}$. Since $J_{k,c}$ intersects
+$B_p=[pq+s,\,pq+q-1]$ if and only if $pq+s\le k(q-1)+c$ and $ks+c\le pq+q-1$, the carries of $(k,c)$
+form the integer interval
+\begin{equation}\label{eq:carry-interval}
+  \Bigl[\Bigl\lfloor\frac{ks+c}{q}\Bigr\rfloor,\; \Bigl\lfloor\frac{k(q-1)+c-s}{q}\Bigr\rfloor\Bigr]
+\end{equation}
+(which may be empty if $J_{k,c}$ lies entirely inside a single zero block, as occurs when $q=2$ and
+$k,c$ are odd).
+
+\Needspace{10\baselineskip}
+\begin{theorem}[Inverse digit theorem]\label{thm:inverse}
+Let $\mathcal{R}$ be a rule set, and define $s,q$ by~\eqref{eq:def-Zq}.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+  \item Suppose $q>2$, and set $b=\max_{(k,c)\in\mathcal{R}} k$. Then $F_{\mathcal{R}}$ admits a
+    representation~\eqref{eq:digit} if and only if the zero-block condition~\eqref{eq:zero} and
+    the following two conditions hold \textup{(}in which case the base must be $b$\textup{)}:
+  \begin{enumerate}[label=\textup{(\arabic*)},leftmargin=1.8em]
+    \item \textup{(Arity and carry test)} Every rule $(k,c)\in\mathcal{R}$ has $k\in\{b-1,b\}$. For
+      $k=b$, every carry of $(k,c)$ lies in $[1,b-1]$. For $k=b-1$, every carry of $(k,c)$ has the
+      form $bn+r_0$, where $1\le r_0<b$ and every base-$b$ digit of $n\ge 0$ lies in $\{0,1\}$.
+    \item \textup{(Coverage test)} The union $\bigcup_{(k,c)\in\mathcal{R}} J_{k,c}$ covers
+      $B_1\cup\dots\cup B_{b-1}$, and the union $\bigcup_{(b,c)\in\mathcal{R}} J_{b,c}$ covers
+      $B_{b-1}$.
+  \end{enumerate}
+  \item Suppose $q=2$. Then $F_{\mathcal{R}}$ admits a representation~\eqref{eq:digit} if and only
+    if $(2,1)\in\mathcal{R}$, every cost $c$ is odd, and $c=k-1$ for every rule with even $k$
+    \textup{(}in which case the base must be $2$, and $F_{\mathcal{R}}(x)=v_2(x+1)$\textup{)}.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Direct evaluation from the rules]
+Theorem~\ref{thm:inverse} decides membership in the digit-formula class purely from the endpoints of
+the intervals $J_{k,c}$ and the base-$b$ digits of carry endpoints, without evaluating the game
+tree. For $k=b-1$, the carry interval~\eqref{eq:carry-interval} passes condition~(1) if and only if
+it lies inside a single allowed run $[bn+1,bn+b-1]$ whose quotient $n$ uses only the base-$b$ digits
+$0$ and $1$. Proposition~\ref{prop:ends} below reduces condition~(2) to two endpoint comparisons.
+\end{remark}
+
+\begin{example}[A gap that changes the candidate]\label{ex:gap-candidate}
+For $\mathcal R=\{(3,2),(2,8)\}$ we get $Z=[2,5]\cup[8,10]$. Its first gap gives $q=6$, whereas
+$1+\max Z=11$. The zero-block condition~\eqref{eq:zero} holds and $J_{3,2}=[8,17]$ covers $B_1$
+and $B_2$. The interval $J_{2,8}=[12,18]$ meets only $B_2$, giving the allowed carry $2$. Theorem~\ref{thm:inverse}
+therefore gives the same formula as for $(3,2)$ alone. Section~\ref{subsec:ternary} treats all
+binary additions.
+\end{example}
+
+\section{Proof of the inverse digit theorem}\label{sec:proof-inverse}
+
+The proof separates two requirements. A split must never force the proposed color of its parent, and
+every smaller color must be forceable.
+
+Throughout this section, fix a proposed base $b\ge 2$. For each integer $h\ge 0$, set
+\[
+  S_h = \frac{b^h-1}{b-1} = \sum_{i=0}^{h-1} b^i
+\]
+(with $S_0=0$), and let $D_h\subseteq[0,b^h-1]$ denote the set of integers whose $h$ lowest base-$b$
+digits are all nonzero, with $D_0=\{0\}$. Thus $D_h$ has minimum $S_h$ and maximum $b^h-1$, and for
+the candidate function $f$ in~\eqref{eq:digit}, a positive block $B_j$ has color $h+1$ (that is,
+$\lambda_b(j)=h$) if and only if $j\bmod b^{h+1}\in D_h$.
+
+\begin{lemma}[Sumsets of nonzero-digit blocks]\label{lem:Dh-sumsets}
+For all integers $b\ge 2$, $k\ge 2$, and $h\ge 0$,
+\begin{align}
+  kD_h &= [kS_h,\, k(b^h-1)],\label{eq:digits}\\
+  D_h - kD_h &= [S_h-k(b^h-1),\, b^h-1-kS_h].\label{eq:diff-digits}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+For $h=0$ both identities are immediate. For $b=2$, $D_h=\{2^h-1\}=\{S_h\}$. Suppose $b\ge3$.
+Appending one nonzero digit gives $D_{h+1}=\{bd:d\in D_h\}+[1,b-1]$. Thus the induction hypothesis
+in~\eqref{eq:digits} gives
+\[
+ kD_{h+1}=\{bu:u\in kD_h\}+[k,k(b-1)]
+ =\bigcup_{u=kS_h}^{k(b^h-1)}[bu+k,bu+k(b-1)].
+\]
+Between consecutive values $u$ and $u+1$, the left endpoint $b(u+1)+k$ exceeds the preceding right
+endpoint $bu+k(b-1)$ by $b-k(b-2)\le b-2(b-2)=4-b\le 1$ (since $k\ge 2$ and $b\ge 3$). Hence the
+intervals overlap or are adjacent, and their union is $[bkS_h+k,\, bk(b^h-1)+k(b-1)] = [kS_{h+1},\,
+k(b^{h+1}-1)]$.
+
+For~\eqref{eq:diff-digits}, note that $D_h\subseteq[S_h,b^h-1]$ contains both endpoints $S_h$ and
+$b^h-1$. Since $k\ge 2$, the two intervals $S_h-kD_h = [S_h-k(b^h-1),\, (1-k)S_h]$ and $(b^h-1)-kD_h
+= [(1-k)(b^h-1),\, b^h-1-kS_h]$ overlap (as $(1-k)(b^h-1)\le (1-k)S_h$). Their union is the full
+interval $[S_h-k(b^h-1),\, b^h-1-kS_h]$, which contains $D_h-kD_h$ and is contained in it.
+\end{proof}
+
+\begin{lemma}[Safe arities and carries]\label{lem:collisions}
+Fix a candidate $f$ of the form~\eqref{eq:digit} with base $b\ge 2$. Let
+$(k,c)\in\mathcal{R}$ and let $p\ge 0$ be a carry of $(k,c)$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item For each $h\ge 0$, there exists a heap of $f$-color $h+1$ admitting a split under $(k,c)$
+    with carry $p$ into parts all of $f$-color $h+1$ if and only if
+  \begin{equation}\label{eq:collision}
+    p \in D_h - kD_h \pmod{b^{h+1}}.
+  \end{equation}
+  \item If $b\ge 3$, then $p$ avoids~\eqref{eq:collision} for all $h\ge 0$ if and only if either:
+  \begin{itemize}[leftmargin=1.8em]
+    \item $k=b$ and $p\in[1,b-1]$, or
+    \item $k=b-1$ and $p=bn+r_0$ with $1\le r_0<b$ and all base-$b$ digits of $n\ge 0$ in $\{0,1\}$.
+  \end{itemize}
+  \item If $b=2$, then for even $k$, $p$ avoids~\eqref{eq:collision} for all $h\ge 0$ if and only if
+    $p=k-1$. For odd $k$, $p$ avoids~\eqref{eq:collision} for all $h\ge 0$ if and only if $p$ is odd
+    \textup{(}any even $p$ fails already at $h=0$\textup{)}.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Part~\textup{(i)}.}
+A monochromatic split has block indices $j=\sum j_i+p$, all congruent to elements of $D_h$ modulo
+$b^{h+1}$. Conversely, given $p\equiv d_0-\sum d_i\pmod{b^{h+1}}$ with $d_0,\ldots,d_k\in D_h$,
+choose $pq+r\in J_{k,c}\cap B_p$ and write it as $c+\sum r_i$, $r_i\in[s,q-1]$. The parts $d_iq+r_i$
+have color $h+1$, as does their parent, whose block index is $\sum d_i+p\equiv d_0\pmod{b^{h+1}}$.
+
+\emph{Part~\textup{(ii)} \textup{(}$b\ge 3$\textup{)}.}
+We first exclude all arities outside $\{b-1,b\}$.
+\begin{itemize}[leftmargin=2em]
+  \item If $k\le b-2$, then $k/(b-1)<1$, so $p+kS_h = p+k(b^h-1)/(b-1) \le b^h-1$ for all
+    sufficiently large $h$. Since $p+k(b^h-1)\ge 2(b^h-1)\ge b^h-1$, Lemma~\ref{lem:Dh-sumsets}
+    gives $b^h-1\in p+kD_h$, whence~\eqref{eq:collision} holds (as $b^h-1\in D_h$).
+  \item If $k\ge b+1$, put $t=\lfloor(k-1)/b\rfloor\ge 1$, so $tb+1\le k\le (t+1)b$. Since $b\ge 3$
+    and $t\ge 1$, we have $(tb(b-1)+1)-(t+1)b = b(t(b-2)-1)+1\ge 1>0$ and $1/(b-1)\le 1/2<1$, which
+    give the strict inequalities
+  \[
+    \frac{k}{b-1} < tb + \frac{1}{b-1} < k.
+  \]
+  Dividing by $b^h$, the endpoints of $p+kD_h=[p+kS_h,\,p+k(b^h-1)]$ converge to $k/(b-1)$ and $k$,
+  while $(tb^{h+1}+S_h)/b^h$ converges to $tb+1/(b-1)$. Hence $tb^{h+1}+S_h\in p+kD_h$ for all
+  sufficiently large $h$. Reducing modulo $b^{h+1}$ yields $p\in S_h-kD_h\subseteq
+  D_h-kD_h\pmod{b^{h+1}}$, a collision.
+\end{itemize}
+
+It remains to analyze $k=b$ and $k=b-1$ via~\eqref{eq:diff-digits}.
+
+\emph{Subcase $k=b$.}
+Using $b^h-1=(b-1)S_h$, equation~\eqref{eq:diff-digits} gives
+\[
+  D_h - bD_h = [-b^{h+1}+b+S_h,\, -S_h].
+\]
+At $h=0$ precisely the multiples of $b$ collide. For $h\ge1$, the forbidden residues are the
+interval $I_h=[b+S_h,b^{h+1}-S_h]$, since $2S_h\le b^h-1$. This leaves $1,\ldots,b-1$ safe at every
+level. Conversely, $I_1$ starts at $b+1$ and
+\[
+ \max I_h-\min I_{h+1}=(b-1)b^h-2S_h-b\ge b^h-b+1>0 .
+\]
+The right endpoints tend to infinity, so $\bigcup_{h\ge1}I_h=[b+1,\infty)$. Every $p>b$ collides at
+some level.
+
+\emph{Subcase $k=b-1$.}
+Put $\ell=h+1\ge 1$. Using $(b-1)S_h=b^h-1$ and $b^h+S_h=S_\ell$, equation~\eqref{eq:diff-digits} gives
+\[
+  D_h - (b-1)D_h = [-b^\ell + S_\ell + b - 1,\, 0].
+\]
+At $\ell=1$, $S_1+b-1=b$, so the forbidden residues modulo $b$ are $\{0\}$. For $\ell\ge 2$, we have
+$S_\ell+b-1\le(b^\ell-1)/2+b-1<b^\ell$ (as $b^\ell\ge b^2\ge 3b>2b-3$), so the forbidden residues
+modulo $b^\ell$ are $\{0\}\cup[S_\ell+b-1,\,b^\ell-1]$. Hence $p$ avoids~\eqref{eq:collision} for
+all $h\ge 0$ if and only if
+\begin{equation}\label{eq:b-1-avoid}
+  1 \le (p\bmod b^\ell) \le S_\ell + b - 2 \qquad\text{for all } \ell\ge 1.
+\end{equation}
+In particular $p\ge1$ and $b\nmid p$. Subtracting one in~\eqref{eq:b-1-avoid} involves no borrow. If
+$p-1=\sum_{i\ge0}a_i b^i$, the upper bounds become
+\[
+ \sum_{i=0}^{\ell-1}a_i b^i\le (b-2)+\sum_{i=1}^{\ell-1}b^i\qquad(\ell\ge1).
+\]
+These hold exactly when $a_0\le b-2$ and $a_i\le1$ for $i\ge1$. Indeed, any larger digit fails the
+bound at $\ell=i+1$, and the converse follows by summing. Adding one gives the asserted form of $p$.
+
+\emph{Part~\textup{(iii)} \textup{(}$b=2$\textup{)}.}
+Here $D_h=\{2^h-1\}$, so $D_h-kD_h=\{(1-k)(2^h-1)\}=\{k-1-(k-1)2^h\}$. If $k$ is even, then $k-1$ is
+odd, so~\eqref{eq:collision} reads $p-(k-1)\equiv 2^h\pmod{2^{h+1}}$, which holds precisely when
+$v_2(p-(k-1))=h$. Since every nonzero integer has a finite $2$-adic valuation, $p$
+avoids~\eqref{eq:collision} for all $h\ge 0$ if and only if $p=k-1$. If $k$ is odd, then $k-1$ is
+even, so $(1-k)(2^h-1)$ is even for every $h\ge 0$; thus every odd $p$ avoids~\eqref{eq:collision}
+for all $h\ge 0$, whereas every even $p$ collides already at $h=0$.
+\end{proof}
+
+\begin{lemma}[Active rules when $q>2$]\label{lem:active}
+Assume $q>2$ and~\eqref{eq:zero}.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item Every rule $(k,c)\in\mathcal{R}$ has at least one carry.
+  \item If $F_{\mathcal{R}}$ admits~\eqref{eq:digit} with base $b=2$, then every rule in
+    $\mathcal{R}$ has $k=2$ and unique carry $p=1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Put $w=q-s$. By~\eqref{eq:zero}, every rule $(k,c)\in\mathcal{R}$ satisfies $s\le q-1-k(s-1)$, hence
+$w\ge k(s-1)+1$.
+
+\emph{Part~\textup{(i)}.}
+The interval $J_{k,c}=[ks+c,\,k(q-1)+c]$ has cardinality $|J_{k,c}| = k(w-1)+1$. If $s=1$, then
+$q>2$ gives $w\ge 2$, so $|J_{k,c}|\ge 2(1)+1=3>1=s$. If $s\ge 2$, then $w\ge 2(s-1)+1=2s-1$, so
+$|J_{k,c}|\ge 2(2s-2)+1=4s-3>s$. Since each zero block has size $s$, $J_{k,c}$ cannot fit inside a
+single zero block and therefore intersects at least one positive block $B_p$.
+
+\emph{Part~\textup{(ii)}.}
+Suppose $F=f$ with $b=2$, and assume for contradiction that some rule $(k,c)\in\mathcal{R}$ has
+$k\ge 3$. Any interval intersecting at most one positive block is contained in the union of a zero
+block, the following positive block, and the next zero block, hence has cardinality at most
+$s+w+s=q+s$. If $|J_{k,c}|>q+s$, then $J_{k,c}$ intersects at least two consecutive positive blocks, giving two
+consecutive carries and therefore an even carry. By Lemma~\ref{lem:collisions}(iii), an even carry
+produces a collision for both odd $k$ (at $h=0$) and even $k$ (since the only safe carry $k-1$ is
+odd), contradicting $F=f$.
+
+We check that $|J_{k,c}|>q+s$ except in one small case. Since $k\ge 3$,
+\[
+  |J_{k,c}| - (q+s) = k(w-1)+1 - (w+2s) \ge 2w-2-2s = 2(w-s-1).
+\]
+If $s\ge 2$, then $w\ge 3(s-1)+1=3s-2>s+1$, so $|J_{k,c}|>q+s$. If $s=1$ and $q\ge 4$, then
+$w=q-1\ge 3>s+1$, again giving $|J_{k,c}|>q+s$. The sole remaining case is $s=1$, $q=3$ ($w=2$).
+Here $|J_{k,c}|=k+1>4=q+s$ for all $k\ge 4$. For $k=3$, \eqref{eq:zero} allows $c\equiv 1$ or
+$2\pmod{3}$; writing $c=3t+r_c$ with $r_c\in\{1,2\}$, the interval
+$J_{3,c}=[3(t+1)+r_c,\,3(t+2)+r_c]$ meets both $B_{t+1}$ and $B_{t+2}$, again yielding an even
+carry.
+
+Thus every rule has $k=2$, and by Lemma~\ref{lem:collisions}(iii) its unique allowed carry is $p=1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:inverse}]
+By Lemma~\ref{lem:zero-block}, the parameters $s$ and $q$ are forced as in~\eqref{eq:def-Zq},
+and the zero-block condition~\eqref{eq:zero} is necessary for $F_{\mathcal R}$ to vanish exactly
+on $Z_0$. Let $b\ge 2$ be any proposed base.
+
+\emph{Case $q>2$: Necessity.}
+Assume $F=f$ with base $b$. By Lemma~\ref{lem:active}(i), every rule $(k,c)\in\mathcal{R}$ has at
+least one carry. No carry can satisfy~\eqref{eq:collision} for any $h\ge 0$, since
+Lemma~\ref{lem:collisions}(i) would then produce a heap of color $h+1$ forcing color $h+1$,
+contradicting~\eqref{eq:def-F}. Together with Lemma~\ref{lem:collisions}(ii) (for $b\ge 3$) and
+Lemma~\ref{lem:active}(ii) (for $b=2$), this establishes condition~(1) of
+Theorem~\ref{thm:inverse}(a) for the base $b$ (note that when $b=2$, $k=2=b$ and $p=1\in[1,b-1]$).
+
+For $x\in B_j$, $1\le j<b$, the value is $2$, so a split into color-$1$ parts exists. Their block
+indices $j_i$ are all divisible by $b$. Since $\sum j_i+p=j<b$, each $j_i=0$. This proves the first
+coverage requirement.
+
+To see why the last block needs arity $b$, fix $s\le r<q$ and take $x=(b^{h+1}-1)q+r$. Its color is
+$h+2$, so there is a split into parts of color $h+1$. Their indices $j_i$ are below $b^{h+1}$ and
+hence belong to $D_h$. Thus
+\[
+ b^{h+1}-1=\sum j_i+p\le k(b^h-1)+p.
+\]
+The carries are bounded independently of $h$ because the rule set is finite. For large $h$ the
+inequality forces $k\ge b$, hence $k=b$. Then $p\ge b-1$ and the carry test forces equality. This
+gives $(b-1)q+r\in J_{b,c}$ for some $(b,c)$, proving the second coverage requirement and $b=\max
+k$.
+
+\emph{Case $q>2$: Sufficiency.}
+Assume~\eqref{eq:zero} and conditions~(1) and~(2) with $b=\max k$. We prove $F=f$ by strong
+induction. The values agree below $s$. By Lemma~\ref{lem:zero-block}, zero is forceable precisely on
+the positive blocks, so the zero sets agree. At $x=jq+r\in B_j$, no split forces $v=f(x)$ by the
+carry test and Lemma~\ref{lem:collisions}. It remains to force each $h+1<v$ with $h\ge0$.
+
+Write $j=Qb^{h+1}+z$ with $0\le z<b^{h+1}$. Since $\lambda_b(j)\ge h+1$, we have $z\in D_{h+1}$. It
+suffices to find a rule and carry with
+\[
+ z\in p+kD_h,\qquad pq+r\in J_{k,c}.
+\]
+Indeed, write $z-p=\sum d_i$ and $pq+r=c+\sum r_i$ with $d_i\in D_h$ and $s\le r_i<q$. Take parts
+$d_iq+r_i$ and add $Qb^{h+1}q$ to the first. They form a legal split of $x$ and all have color $h+1$
+by induction.
+
+For $h=0$, choose $p=z\in[1,b-1]$ and use the first coverage condition. For $h\ge1$ and $b=2$, use
+the second with $k=2,p=1$, since $z=2^{h+1}-1=1+2(2^h-1)$.
+
+For $h\ge1$ and $b\ge3$, choose $(k_1,c_1)$ and $(b,c_2)$ covering $q+r$ and $(b-1)q+r$,
+respectively. By~\eqref{eq:digits},
+\[
+      k_1D_h + 1 = [k_1S_h+1,\, k_1(b^h-1)+1], \qquad
+      bD_h + (b-1) = [bS_h+b-1,\, b^{h+1}-1].
+    \]
+The first interval starts at or below $bS_h+1=S_{h+1}$. It joins the second since $k_1\ge b-1$ and
+\[
+ (b-1)(b^h-1)+2-(bS_h+b-1)
+ =(b^2-3b+1)S_h-(b-3)\ge(b-2)^2.
+\]
+The union therefore contains $D_{h+1}$. This supplies the desired rule with carry $1$ or $b-1$,
+completing the induction.
+
+\emph{Case $q=2$.}
+Here $s=1$, and~\eqref{eq:zero} requires all costs to be odd. The positive blocks are
+$B_j=\{2j+1\}$. Since $J_{k,c}=\{k+c\}$, odd arities have no carry, while even arities have the
+unique carry $(k+c-1)/2$.
+
+If $F=f$, the color-$2$ heap $3\in B_1$ needs a color-$1$ split. This forces carry $1$ and hence
+$(2,1)\in\mathcal R$. Suppose $b\ge3$. As above, no carry satisfies~\eqref{eq:collision} for any
+$h\ge0$, so by Lemma~\ref{lem:collisions}(ii) every rule with a carry has $k\in\{b-1,b\}$. Applied
+to $(2,1)$, this forces $b=3$. Since only rules of even arity have carries, every rule with a carry
+then has $k=2$. A split of a heap in a positive block into parts in positive blocks uses a rule with
+a carry, so the large-$h$ argument above applies with $k=2$ and gives
+$3^{h+1}-1\le2(3^h-1)+p$. This fails for large $h$ because the carries are bounded. Therefore
+$b=2$, and Lemma~\ref{lem:collisions}(iii) requires $(k+c-1)/2=k-1$ for every even $k$, or $c=k-1$.
+
+Conversely, under the stated conditions the cost set contains $1$ and omits $2$, so $q=2$. Odd
+arities cannot force a positive color at an odd heap, and all even arities have safe carries. The
+rule $(2,1)$ supplies the lower colors by the same binary construction above. Thus
+$F(x)=f(x)=v_2(x+1)$.
+\end{proof}
+
+\section{A sharp prefix test}\label{sec:prefix}
+
+Write $q_{\mathrm{gap}}$ for the parameter $q$ of~\eqref{eq:def-Zq}, the first gap in $Z$, which
+is used in Theorem~\ref{thm:inverse}. In this section we use instead $q_{\mathrm{max}}=1+\max Z$,
+one more than the largest total obtainable from terminal parts, and write simply $q$ for it.
+Thus we fix
+\begin{equation}\label{eq:max-params}
+  b = \max_{(k,c)\in\mathcal{R}} k, \qquad
+  s = \min_{(k,c)\in\mathcal{R}} c, \qquad
+  q = 1 + \max_{(k,c)\in\mathcal{R}} \bigl(c+k(s-1)\bigr), \qquad
+  w = q-s.
+\end{equation}
+This choice of $q$ may exceed the first gap in $Z$ (Example~\ref{ex:gap-candidate}). For the
+resulting candidate $f$ there is a sharp finite test.
+
+\Needspace{8\baselineskip}
+\begin{theorem}[Sharp prefix criterion]\label{thm:prefix}
+Let $\mathcal{R}$ be a rule set, and define $b,s,q,w$ by~\eqref{eq:max-params} and $f$
+by~\eqref{eq:digit}. The following three statements are equivalent:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item $F_{\mathcal{R}}(x)=f(x)$ for all $x\ge 0$;
+  \item $F_{\mathcal{R}}(x)=f(x)$ for all $0\le x<bq$;
+  \item $\mathcal{R}$ satisfies all four conditions
+  \begin{equation}\label{eq:four-tests}
+  \begin{gathered}
+    \bigcup_{(k,c)\in\mathcal{R}} \bigl[c,\, c+k(s-1)\bigr] = [s,q-1], \qquad
+    k\in\{b-1,b\} \;\text{ for every } (k,c)\in\mathcal{R},\\
+    \min_{(k,c)\in\mathcal{R}} (ks+c) \ge q, \qquad
+    \max_{(b,c)\in\mathcal{R}} c \ge b-1.
+  \end{gathered}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The implication (1)~$\Rightarrow$~(2) is immediate.
+
+\emph{\textup{(2)} $\Rightarrow$ \textup{(3)}.}
+Assume $F(x)=f(x)$ for $0\le x<bq$. On $[0,bq-1]$, $f$ takes value $0$ on the zero blocks
+$jq+[0,s-1]$ ($0\le j<b$), value $1$ on $B_0=[s,q-1]$, and value $2$ on $B_1,\dots,B_{b-1}$.
+\begin{itemize}[leftmargin=2em]
+  \item A heap in $B_0$ must admit a split into parts of color zero, all in $[0,s-1]$. Hence
+    $B_0\subseteq Z$. The reverse inclusion follows from~\eqref{eq:max-params}.
+  \item No heap in $B_0$ can split into parts all of color $1$. The minimum total using such parts
+    is $ks+c$ for rule $(k,c)$, so $ks+c\ge q$.
+  \item The heap $bq-1$ requires a split into parts of color $1$, all in $B_0$. Thus $bq-1\le
+    c+k(q-1)$. Since $c\le q-1$, this is impossible for $k\le b-1$. Hence $k=b$ and $c\ge b-1$.
+    Using $q-1\ge c+b(s-1)$ gives
+  \begin{equation}\label{eq:q-ge-bs}
+    q \ge bs.
+  \end{equation}
+  \item Suppose $k\le b-2$ for some rule, so $b\ge4$. Both $B_1$ and $B_{k+1}$ have color $2$.
+    Subtracting $kq+s$ from $c+kB_1$ and $B_{k+1}$ gives $[\delta,\Delta]$ and $[q,q+w-1]$, where
+  \[
+    \delta=(k-1)s+c\le w+k-1,\qquad
+    \Delta=k(q-1)+c-s\ge2(q-1).
+  \]
+  The first bound uses $c+k(s-1)\le q-1$. Since $q\ge b>k$, the intervals intersect, giving a
+  color-$2$ collision within the prefix. Hence $k\in\{b-1,b\}$.
+\end{itemize}
+
+\emph{\textup{(3)} $\Rightarrow$ \textup{(1)}.}
+Assume~\eqref{eq:four-tests}. By the first condition, $Z=[s,q-1]$, so $q$ equals the first gap
+in~\eqref{eq:def-Zq} and~\eqref{eq:zero} holds (as $s\le c\le q-1-k(s-1)$ for every rule).
+
+If $q=2$, then $s=1$ and the first condition forces $c=1$ for every rule; the fourth condition then
+gives $1\ge b-1$, so $b=2$ and $\mathcal{R}=\{(2,1)\}$, for which $F=f$ by
+Theorem~\ref{thm:inverse}(b).
+
+Suppose $q>2$. For a rule $(k,c)$ write
+\[
+ J_{k,c}-s=[\delta,\Delta],\qquad
+ \delta=(k-1)s+c,\quad \Delta=k(q-1)+c-s.
+\]
+By the third condition $\delta\ge q-s=w$. If $k=b-1$, then $\Delta\le b(q-1)-s<bq$. If $k=b$,
+the third condition applied to a minimum-cost rule $(k_0,s)$ gives $q\le(k_0+1)s\le(b+1)s$, and
+$c+b(s-1)\le q-1$ gives $c\le s+b-1$, so again $\Delta<bq$. Thus every carry belongs to
+$[1,b-1]$, a safe range for both arities.
+
+For coverage, let $(b,c_1)$ have $c_1\ge b-1$, so $q\ge bs$ as above. Any minimum-cost rule
+$(k_0,s)$ has $\delta=k_0s\le q$ and $\Delta=k_0(q-1)\ge q+w-1$. It covers $B_1$, which suffices if
+$b=2$. For $b\ge3$ the rule $(b,c_1)$ has
+\[
+ \delta\le w+b-1<2q,\qquad \Delta\ge bq-1-s=(b-1)q+w-1.
+\]
+It covers $B_2,\dots,B_{b-1}$, including the last block. Theorem~\ref{thm:inverse}(a) now applies.
+\end{proof}
+
+\begin{proposition}[Sharpness of the prefix length]\label{prop:sharpness}
+For every integer $b\ge 3$, let $s=b-2$ and $\mathcal{R}=\{(b-1,s),(b,s)\}$. With $q=bs-1$ as
+in~\eqref{eq:max-params}, we have $F_{\mathcal{R}}(x)=f(x)$ for all $0\le x\le bq-2$, while
+$F_{\mathcal{R}}(bq-1)=1\ne 2=f(bq-1)$.
+\end{proposition}
+
+\begin{proof}
+Here $1+\max(c+k(s-1)) = 1+s+b(s-1) = bs-1 = q$, since $s=b-2$. The union of the terminal
+intervals is $[s,\,s+b(s-1)]=[s,q-1]$, so $q$ also equals $q_{\mathrm{gap}}$. Both rules have
+$c=s<q$ and $q-1-k(s-1)\ge q-1-b(s-1)=s$, so the zero-block condition~\eqref{eq:zero} holds. By
+Lemma~\ref{lem:zero-block} and induction on $x$, as in the proof of Theorem~\ref{thm:inverse}, the
+zero set of $F$ is $Z_0$. Hence every $x\in jq+[0,s-1]$ has $F(x)=0$, and every $x\in B_j$ has
+$F(x)\ge 1$.
+
+On $B_0=[s,q-1]$, the smallest split from $B_0$ is $s+(b-1)s=bs=q+1>q-1$, so $F(x)=1$ on $B_0$. The
+totals from $B_0$ under the two rules are
+\[
+  s+(b-1)B_0 = [q+1,\,(b-1)q-1], \qquad
+  s+bB_0 = [q+s+1,\,bq-2],
+\]
+using $s=b-2$ and $bs=q+1$. Since $(b-1)q - (q+s+1) = s(q-1)-1 \ge 0$ (with equality at $b=3$, where
+$s=1,q=2$), these two intervals touch or overlap, and their union is $[q+1,\,bq-2]$. Thus every
+$x\in (B_1\cup\dots\cup B_{b-1})\cap[0,bq-2]$ admits a color-$1$ split. On the other hand, the
+smallest split using parts of color~$2$ (which all lie at or above $\min B_1=q+s$) is
+\[
+  s + (b-1)(q+s) = (b-1)q + bs = bq+1 > bq-1.
+\]
+By induction, $F(x)=2=f(x)$ for every $x\in(B_1\cup\dots\cup B_{b-1})\cap[0,bq-2]$. Finally,
+$bq-1\in B_{b-1}$ has a color-$0$ split, but the largest total from color-$1$ parts below $bq-1$ is
+$s+b(q-1)=bq-2<bq-1$. Thus $1$ is not forced at $bq-1$, giving $F(bq-1)=1\ne 2=f(bq-1)$.
+\end{proof}
+
+\begin{remark}
+The sharpness construction of Proposition~\ref{prop:sharpness} uses the abstract cost model, since
+$s=b-2<b-1$. Note that when $b=3$ we have $\mathcal{R}=\{(2,1),(3,1)\}$ and $q=2$, which falls under
+Theorem~\ref{thm:inverse}(b): its nim-value function is $F_{\mathcal R}(x)=v_2(x+1)$, which
+coincides with the base-$3$ candidate $f$ on $[0,4]$ and first differs at $x=5=bq-1$.
+\end{remark}
+
+\section{Redundant moves and physical rules}\label{sec:applications}
+
+\subsection{Which binary moves leave three-way splitting unchanged?}\label{subsec:ternary}
+
+With minimum part size $m=1$, three-way splitting without discards corresponds to $(3,2)$. We also
+allow a binary split after discarding $\ell=c-1$ stones, for $c$ in a finite set
+$C\subseteq\Z_{\ge1}$.
+
+\begin{corollary}[Ternary characterization of redundant binary moves]\label{cor:ternary}
+In the mover-splits game with rule set $\mathcal{R}=\{(3,2)\}\cup\{(2,c) : c\in C\}$, every heap has
+the same nim-value as under pure three-way splitting if and only if every $c\in C$ has the form
+\begin{equation}\label{eq:ternary-costs}
+  c = 6u+2 \quad\text{or}\quad c = 6u+3,
+  \qquad\text{where every base-$3$ digit of } u\ge 0 \text{ lies in } \{0,1\}.
+\end{equation}
+For every integer $h\ge 0$, there are exactly $2^{h+1}$ such costs in $[1,\,6\cdot 3^h]$. Moreover,
+if $C=\{c\}$ consists of a single forbidden cost $c=12\cdot 3^h+2$ or $c=12\cdot 3^h+3$
+\textup{(}corresponding to $u=2\cdot 3^h$\textup{)}, then the smallest heap whose nim-value changes
+has exactly $21\cdot 3^h$ stones.
+\end{corollary}
+
+\begin{proof}
+Theorem~\ref{thm:prefix} gives $(b,s,q)=(3,2,6)$ for $(3,2)$ alone. If every value is preserved,
+then $F_{\mathcal R}$ has the form~\eqref{eq:digit} with these parameters, so by
+Lemma~\ref{lem:zero-block} the parameters $s$ and $q_{\mathrm{gap}}$ of $\mathcal R$ are $2$ and
+$6$, and each added cost must satisfy~\eqref{eq:zero}, namely $2\le c\bmod6\le3$. Conversely, this
+restriction preserves $s=2$ and $q_{\mathrm{gap}}=6$, since $[2,5]\subseteq Z$ and $6\notin Z$.
+
+Write $c=6u+2$ or $6u+3$. The interval $J_{2,c}=[c+4,c+10]$ contains $B_{u+1}$ and meets no other
+positive block. The rule $(3,2)$ already covers $B_1$ and $B_2$, so only the carry $p=u+1$ must be
+tested. Theorem~\ref{thm:inverse}(a) allows precisely $p=3n+r_0$ with $r_0\in\{1,2\}$ and ternary
+digits of $n$ in $\{0,1\}$. Subtracting one gives~\eqref{eq:ternary-costs}. The cutoff $6\cdot3^h$ allows precisely $0\le u<3^h$.
+There are $2^h$ choices of the ternary digits and two choices of the final residue.
+
+For the first discrepancy put $N=3^h$. A cost $12N+2$ or $12N+3$ has carry $p=2N+1$. Zero blocks are
+unchanged. Until the first discrepancy, the original rule supplies a split for each smaller color,
+so it suffices to find the first collision with the original coloring.
+\begin{itemize}[leftmargin=2em]
+  \item For any level $t<h$, we have $p=2\cdot 3^h+1\equiv 1\pmod{3^{t+1}}$, which
+    satisfies~\eqref{eq:b-1-avoid} since $1\le S_{t+1}+1$. Hence no collision occurs at color $t+1$.
+  \item For $t>h$, we have $p=2N+1\le3^{h+1}<3^{t+1}$ and $p<S_{h+2}+1\le S_{t+1}+1$.
+    Thus~\eqref{eq:b-1-avoid} holds at these levels as well.
+  \item At level $t=h$ (color $h+1$), since $2S_h=N-1$, Lemma~\ref{lem:Dh-sumsets} gives
+  \[
+    p + 2D_h = [2N+1+2S_h,\, 2N+1+2(N-1)] = [3N,\, 4N-1].
+  \]
+  Every block index of color $h+1$ lies in $D_h+3N\Z_{\ge 0}$. Any pair of color-$(h+1)$ input
+  indices $j_1,j_2$ therefore satisfies $j_1+j_2+p \ge 2S_h+p = 3N$, and the least block index $\ge
+  3N$ of color $h+1$ is $3N+S_h\in[3N,4N-1]=p+2D_h$. Adding positive multiples of $3N$ to $j_1$ or
+  $j_2$ only increases the output block index.
+\end{itemize}
+Because $J_{2,c}$ covers the entire block $B_p$, the earliest collision occurs in block $3N+S_h$ at
+the first positive offset $r=2$, giving slack
+\[
+  x = 6(3N+S_h) + 2 = 18N + 3(N-1) + 2 = 21N-1,
+\]
+or $21N$ stones. Induction up to this point gives agreement on every smaller heap. At $x$ the
+original rule still supplies all lower colors and the new rule forces $h+1$, so the mex increases.
+\end{proof}
+
+Consequently no prefix length depending only on $(b,s,q_{\mathrm{gap}})$ can certify the general
+inverse formula. These forbidden costs leave $(3,2,6)$ unchanged while the first discrepancy
+tends to infinity.
+
+\begin{example}[Redundant versus nonredundant discards]\label{ex:ternary-table}
+Table~\ref{tab:ternary} lists the first costs satisfying the zero-block condition~\eqref{eq:zero}.
+At $c=14$, the new split $21-13=4+4$ forces the old value $1$. No split can force $2$ here, since
+the smallest heap of value $2$ has nine stones. Thus the value at $21$ rises to $2$, and the
+two-heap position with $21$ and $3$ stones changes from a loss to a win for the mover. For $u=5$,
+the carry is $6$. The earliest possible positive output block is $B_6$, and all of it is reached from two parts in $B_0$. Both blocks have color $1$, so the
+first change occurs at slack $38$, or $39$ stones.
+\end{example}
+
+\begin{table}[ht]
+\centering
+\caption{Binary additions to $(3,2)$ that satisfy the zero-block condition~\protect\eqref{eq:zero},
+  with $0\le u\le6$.}\label{tab:ternary}
+\begin{tabular}{@{}ccccl@{}}
+\toprule
+$u$ & $u$ in base $3$ & Cost $c=6u+2,\,6u+3$ & Discard $\ell=c-1$ & Preserves all values? \\
+\midrule
+$0$ & $(0)_3$  & $2,\,3$   & $1,\,2$   & Yes \\
+$1$ & $(1)_3$  & $8,\,9$   & $7,\,8$   & Yes \\
+$2$ & $(2)_3$  & $14,\,15$ & $13,\,14$ & No (first change at $n=21$) \\
+$3$ & $(10)_3$ & $20,\,21$ & $19,\,20$ & Yes \\
+$4$ & $(11)_3$ & $26,\,27$ & $25,\,26$ & Yes \\
+$5$ & $(12)_3$ & $32,\,33$ & $31,\,32$ & No (first change at $n=39$) \\
+$6$ & $(20)_3$ & $38,\,39$ & $37,\,38$ & No (first change at $n=63$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Needspace{9\baselineskip}
+\subsection{Classification for physical rules}\label{subsec:physical}
+
+\begin{proposition}[Physical rules admitting a digit formula]\label{prop:physical}
+Let $m\ge 1$ be the minimum part size in a physical mover-splits game.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item \textup{(Fixed arity with discards)} Suppose every rule in $\mathcal{R}$ has the same arity
+    $b\ge 2$ and cost $c=(b-1)m+\ell$ with $\ell\ge 0$. Then $F_{\mathcal{R}}$ admits a
+    representation~\eqref{eq:digit} if and only if
+  \[
+    \max_{(b,c)\in\mathcal{R}} c - \min_{(b,c)\in\mathcal{R}} c \le b-1.
+  \]
+  In particular, without discards \textup{(}a single rule $(b,(b-1)m)$\textup{)}, the digit
+  formula~\eqref{eq:digit} always holds with $s=(b-1)m$ and $q=b(s-1)+s+1$.
+  \item \textup{(Multiple arities without discards)} Suppose $\mathcal{R}=\{(k,(k-1)m) : k\in K\}$
+    for a finite set $K\subseteq\Z_{\ge 2}$ with $|K|\ge 2$. Then $F_{\mathcal{R}}$ admits a
+    representation~\eqref{eq:digit} if and only if $m=1$ and either
+  \[
+    K=\{b-1,b\} \quad\text{for some } b\ge 3,
+    \qquad\text{or}\qquad
+    2\in K \;\text{ and every } k\in K \text{ is even.}
+  \]
+  In the second case, $F_{\mathcal{R}}(n-1)=v_2(n)$ for all $n\ge 1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Part~\textup{(i)}.}
+Write $s=\min c$ and $c_{\max}=\max c$. Suppose a digit formula exists, and put
+$q=q_{\mathrm{gap}}$. If $q=2$, Theorem~\ref{thm:inverse}(b) forces $b=2$ and all costs equal to $1$. If $q>2$,
+Lemma~\ref{lem:active}(i) ensures that $(b,c_{\max})$ has a carry. The largest one satisfies
+\[
+ \left\lfloor\frac{b(q-1)+c_{\max}-s}{q}\right\rfloor\le b-1
+\]
+by~\eqref{eq:carry-interval} and Theorem~\ref{thm:inverse}(a). Hence $c_{\max}-s\le b-1$.
+
+Conversely, assume this bound and take $q=q_{\mathrm{max}}=1+c_{\max}+b(s-1)$. Since $s\ge b-1$, we
+have $b(s-1)+1\ge b-1$, even for $s=1$ when $b=2$. Thus the terminal intervals $[c,c+b(s-1)]$ join
+to fill $[s,q-1]$. Also $(b+1)s\ge q$ by the assumed bound, and $c_{\max}\ge b-1$. All four tests in~\eqref{eq:four-tests}
+hold.
+
+\emph{Part~\textup{(ii)}.}
+For $q_{\mathrm{gap}}=2$, Theorem~\ref{thm:inverse}(b) requires $(2,1)$, hence $m=1$ and $2\in K$.
+The costs $k-1$ must all be odd, so all arities are even. Conversely, these conditions give
+$q_{\mathrm{gap}}=2$ and the binary formula.
+
+For $q_{\mathrm{gap}}>2$, Theorem~\ref{thm:inverse}(a) forces $K=\{b-1,b\}$ with $b\ge3$. For this
+pair $s=(b-2)m\ge m$. The two intervals in $Z$ start $m$ apart and the first has width
+$(b-1)(s-1)\ge m-1$. They join, giving $q_{\mathrm{gap}}=q_{\mathrm{max}}=1+(b-1)m+b(s-1)>2$. The
+first, second, and fourth tests in~\eqref{eq:four-tests} hold. The third becomes
+\[
+  bs = (b-1)s + (b-2)m \ge 1 + (b-1)m + b(s-1) \iff (b-1)m \le b-1 \iff m=1.
+\]
+This proves both directions for $q_{\mathrm{gap}}>2$.
+\end{proof}
+
+\Needspace{13\baselineskip}
+\subsection{Unboundedness without a digit assumption}
+
+\begin{proposition}[Unboundedness]\label{prop:unbounded}
+If $\mathcal R$ contains a rule $(k,c)$ with $k-1\mid c$, then $F_{\mathcal R}$ is unbounded. In
+particular this holds for any binary rule and for every physical rule set without discards.
+\end{proposition}
+
+\begin{proof}
+Put $u=c/(k-1)$. If $F$ were bounded, the coloring $n\mapsto F(u(n-1))$ of the positive integers
+would use finitely many colors. We recall the elementary argument behind Schur's theorem. Color each
+pair $i<j$ by the color of $j-i$. Choose a vertex and retain an infinite set of larger vertices
+joined to it by edges of one color. Repeating within the retained set gives a sequence in which the
+color from each vertex to every later one is fixed. Choose $k+1$ vertices with the same such color.
+
+Their consecutive differences $n_1,\ldots,n_k$ and their sum $n$ have the same color.
+The legal split
+\[
+ u(n-1)=c+\sum_{i=1}^k u(n_i-1)
+\]
+therefore forces the parent's own value, contradicting~\eqref{eq:def-F}.
+\end{proof}
+
+\Needspace{9\baselineskip}
+
+\section{Two shorter tests}\label{sec:short}
+
+\begin{proposition}[Endpoint test]\label{prop:ends}
+In the setting of Theorem~\ref{thm:inverse}(a), where $q=q_{\mathrm{gap}}>2$ and $b=\max k$,
+assume the zero-block condition~\eqref{eq:zero} and the arity and carry test~\textup{(1)}.
+Then the coverage test is equivalent to
+\[
+  \min_{(k,c)}(ks+c)\le q+s,\qquad \max_{(b,c)} c\ge b-1.
+\]
+\end{proposition}
+\begin{proof}
+The left endpoint of $B_1$ and the right endpoint of $B_{b-1}$ give necessity.
+Conversely, take $I=J_{k,c}$ with least left endpoint and $H=J_{b,C}$ with largest
+arity-$b$ cost $C$. Then $I$ starts by $q+s$ and $H$ ends at or beyond $bq-1$.
+For $b=2$, $I$ alone suffices. For $b\ge3$, Lemma~\ref{lem:active}(i) and the carry
+bound of condition~\textup{(1)} give $C\le s+b-1$. Hence
+\[
+ \max I+1-\min H\ge (b-1)q-bs-2b+3 .
+\]
+If $b\ge4$, the first inequality in the statement, together with $k\ge b-1$ and $c\ge s$ for every
+rule, gives $q\ge(b-1)s$.
+The right side is then at least $(b-1)(b-4)$, since $s\ge1$.
+If $b=3$, the zero-block condition gives $q\ge\max(3,4s-2)$, so $2q-3s-3\ge0$.
+Thus $I$ and $H$ overlap or are adjacent, or $H$ starts earlier than $I$.
+The same bounds give $bs+b-1\le(b-1)q$, so $\min H\le(b-1)q+s$.
+Hence $I\cup H\supseteq[q+s,bq-1]\supseteq B_1\cup\dots\cup B_{b-1}$, and $H$ covers the entire
+last block, as required.
+\end{proof}
+
+\begin{proposition}[Physical prefix]\label{prop:physicalprefix}
+Use the parameters of Theorem~\ref{thm:prefix}, so that $q=q_{\mathrm{max}}$, and suppose
+$c\ge k-1$ for every rule. If $F_{\mathcal R}(x)=f(x)$ for $0\le x\le L$, then $F_{\mathcal R}=f$,
+where
+\[
+ L=\begin{cases}q-1 & \text{if } b=2,3,\\ (b-1)q+s & \text{if } b\ge4.\end{cases}
+\]
+For each $b\ge2$ there are rules with first disagreement at $L$.
+\end{proposition}
+\begin{proof}
+Agreement on $B_0$ gives the first and third tests in~\eqref{eq:four-tests}. The fourth
+is automatic, and any arity-$b$ rule gives $q\ge bs$. Only the arity restriction remains.
+If the least arity is $k\le b-2$, then $b\ge4$ and $s\ge k-1$.
+For a rule $(k,c)$ of that arity,
+\[
+ ks+c\le q+k-1\le q+s\le k(q-1)+c.
+\]
+Thus $(k+1)q+s$ lies in $c+kB_1$ and in $B_{k+1}$. It is at most $L$, so the
+parent and all the parts would have value two, a contradiction.
+
+For $b=2,3$, use the rule set $\{(b,s),(b,s+b)\}$ with $s\ge2$. The terminal intervals join to
+$[s,q-1]$, where $q=(b+1)s+1$. The first total of parts of color one is $q-1$,
+so the first disagreement is there. For $b\ge4$ take $s=b-1$ and add $(b-2,2s)$
+to $(b,s)$. Both before and after the addition $q=bs$, and the original rule
+satisfies~\eqref{eq:four-tests}. The new terminal interval ends at $q-b+2$ and
+the zero-block condition still holds. The least new totals from parts of colors one and
+two are respectively $q$ and $(b-1)q$. Thus there is no same-color split before $L$,
+since $[(b-1)q,L-1]$ is a zero block. At $L$, take one part $q+2s$ and $b-3$ parts
+$q+s$. All have the parent's proposed color two. The old rule supplies every lower
+color, so induction gives the claimed first disagreement.
+\end{proof}
+
+\section{Open questions}\label{sec:remarks}
+
+For the opponent-splits game the tail of $E$ is determined by $W$. In the physical case without
+discards, which sets $W_K(a)$ are eventually periodic outside the two-square model
+of~\cite{two-sq-class}? For the mover-splits game, Proposition~\ref{prop:unbounded} shows that $F$
+is unbounded even after a forbidden binary move is added to three-way splitting, so no finite
+automaton with finitely many outputs computes $F$. For each fixed $v$, can a finite automaton
+reading the ternary expansion of $x$ decide whether $F(x)=v$?
+
+
+\appendix
+\section{Computer checks}\label{sec:comp}
+\emph{Finite checks.}
+All verification scripts and the Lean~4 project described below are included in the supplementary archive.
+As a cross-check, the script \path{verification/check_split_games.py} in
+\path{supplementary.zip} tests all $18{,}472$ nonempty sets of at most three
+rules with $2\le k\le7$ and $1\le c\le8$. For the $690$ accepted by the inverse test, direct mex
+agrees with the candidate on $0\le x<2000$. For every rejected rule set, direct mex differs from
+the candidate in this range. For the $13{,}122$ binary costs in $[1,6\cdot3^7]$, acceptance by the
+inverse test with the unchanged parameters $(b,s,q)=(3,2,6)$ agrees with an independent
+enumeration by ternary digits. With all $256$ allowed costs present together, direct mex agrees on
+the first $15{,}000$ heaps. The script also checks the opponent-splits formula and mixed sums by
+direct play.
+
+\emph{Lean formalization.}
+The accompanying Lean~4 project gives formal proofs of the 15 numbered theorems, lemmas,
+propositions, and corollaries in this paper. In particular, it proves both directions of
+Theorem~\ref{thm:inverse} and distinguishes the first gap in the terminal sums from the
+maximum plus one used in Theorem~\ref{thm:prefix}. The file \path{THEOREMS.md} in
+\path{lean_source.zip} identifies the definitions and statements checked in Lean.
+The archive includes the axiom reports and pins Lean to version~4.19.0 and Mathlib to
+commit \texttt{c44e0c8}. The deletion game in Section~\ref{sec:recovery}
+is formalized separately in \path{KeepOne.lean}.
+
+
+\section*{Declaration of Generative AI Use}
+OpenAI's Codex assisted with mathematical exploration, proof checking and revision,
+drafting, computational tests, and Lean formalization.
+Anthropic's Claude assisted with auditing the results and formalizing both identities of Lemma~\ref{lem:Dh-sumsets} in Lean.
+Google's Gemini assisted with English editing.
+The author takes full responsibility for the paper.
+
+\begin{thebibliography}{9}
+\raggedright
+\setlength{\itemsep}{3pt}
+
+\bibitem{AKKLSSY}
+T.~Abuku, S.-I.~Kimura, H.~Kiya, U.~Larsson, I.~Saha, K.~Suetsugu, and T.~Yamashita,
+\emph{Enforce and selective operators of combinatorial games},
+Int.\ J.\ Game Theory \textbf{53} (2024), no.~4, 1249--1273.
+\href{https://doi.org/10.1007/s00182-024-00910-6}{doi:10.1007/s00182-024-00910-6}.
+
+\bibitem{delete}
+T.~Abuku, K.~Sakai, M.~Shinoda, and K.~Suetsugu,
+\emph{Some extensions of Delete Nim},
+\href{https://arxiv.org/abs/2301.12964}{arXiv:2301.12964} (2023).
+
+\bibitem{dieser}
+D.~Dieser,
+\emph{Break and Take---a variant of Grundy's game},
+Math.\ Mag., published online 28 August 2026.
+\href{https://doi.org/10.1080/0025570X.2026.2679424}{doi:10.1080/0025570X.2026.2679424}.
+
+\bibitem{two-sq-class}
+M.~Kono,
+\emph{Greedy $K$-sum-free sets: a classification of the two-square model},
+companion manuscript, December~2026.
+\href{https://doi.org/10.5281/zenodo.25673800}
+{doi:10.5281/zenodo.25673800}.
+
+\bibitem{Larsson}
+U.~Larsson, \emph{Comply subtraction games avoiding arithmetic progressions},
+\href{https://arxiv.org/abs/1206.5359}{arXiv:1206.5359} (2012).
+
+\bibitem{yuki}
+marc2825,
+\emph{Divide and Be Conquered},
+yukicoder Problem No.~3586,
+\href{https://yukicoder.me/problems/no/3586}{https://yukicoder.me/problems/no/3586}.
+
+\bibitem{SS02}
+F.~Smith and P.~St\u{a}nic\u{a},
+\emph{Comply/constrain games or games with a Muller twist},
+Integers \textbf{2} (2002), Paper G3, 10~pp.
+
+\end{thebibliography}
+
+\end{document}

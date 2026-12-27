@@ -2,8 +2,12 @@
 
 This Lean 4 project accompanies two preprints by Masahiro Kono (The University of Tokyo), both dated December 2026, version 1.0.0.
 
-1. *Who splits the heap? A three-value theorem and an inverse digit theorem*
-2. *Greedy K-sum-free sets: a classification of the two-square model*
+| Preprint | Manuscript | Source |
+|---|---|---|
+| *Who splits the heap? A three-value theorem and an inverse digit theorem* | [PDF](papers/games/paper.pdf) | [LaTeX](papers/games/main.tex) |
+| *Greedy K-sum-free sets: a classification of the two-square model* | [PDF](papers/squares/paper.pdf) | [LaTeX](papers/squares/main.tex) |
+
+Each manuscript is self-contained. To typeset a paper, run `tectonic main.tex` in its directory under `papers/`. The Lean proofs build independently of the manuscripts.
 
 The source files contain proofs corresponding to the **15 numbered results on heap splitting** and the **21 numbered results on two-square sets**. The [statement guide](THEOREMS.md) gives the assumptions, theorem names and scope. Examples, experimental archives, unnumbered estimates and the exposition as a whole are outside this coverage claim.
 
@@ -87,4 +91,8 @@ These 49 additional checks (20, 20 and 9 respectively) are separate from the 483
 
 See [CITATION.cff](CITATION.cff) for this software snapshot. Its version is independent of the manuscript versions. OpenAI Codex assisted with mathematical reasoning, Lean proofs, documentation and verification. Anthropic Claude assisted with auditing the results and formalizing Lemma 5.1 of the first paper and the collision lengths of Proposition 8.1 of the second paper. The papers disclose the use of Google Gemini for English editing.
 
-No software license has been selected for this snapshot. Lean and Mathlib are separate dependencies.
+## License
+
+Copyright (c) 2026 Masahiro Kono. The original Lean project, statement checks, verification programs and their software documentation are available under the [MIT License](LICENSE). Lean, Mathlib and other dependencies retain their own licenses.
+
+The PDF and LaTeX files under [papers](papers/) are licensed separately under [CC BY 4.0](papers/LICENSE.md).
