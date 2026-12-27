@@ -4,6 +4,8 @@
 
 This project contains Lean 4 proofs for **all 36 numbered results** in two preprints by Masahiro Kono (The University of Tokyo). The [theorem guide](THEOREMS.md) maps each result to its Lean declarations and explains the scope of the proofs.
 
+The heap-splitting game in the first paper comes from [yukicoder No. 3586 — Divide and Be Conquered](https://yukicoder.me/problems/no/3586).
+
 | Preprint | Zenodo | Files |
 |:---|:---|:---|
 | *Who splits the heap? A three-value theorem and an inverse digit theorem* | [![Games DOI 10.5281/zenodo.25673747](https://zenodo.org/badge/DOI/10.5281/zenodo.25673747.svg)](https://doi.org/10.5281/zenodo.25673747) | [PDF](papers/games/paper.pdf) · [LaTeX](papers/games/main.tex) |
