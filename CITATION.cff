@@ -1,7 +1,8 @@
 cff-version: 1.2.0
-message: "Please cite this software and the corresponding mathematical preprint."
+message: "Please cite this software and the relevant preprint. See papers/references.bib for both Zenodo DOIs."
 type: software
 license: MIT
+repository-code: "https://github.com/marc2825/split-games-Lean"
 title: "Lean proofs for heap splitting and two-square sumsets"
 authors:
   - family-names: "Kono"

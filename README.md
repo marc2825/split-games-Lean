@@ -1,17 +1,19 @@
-# Lean proofs for heap splitting and two-square sumsets
+# Lean proofs for heap splitting and greedy sum-free sets
 
-This Lean 4 project accompanies two preprints by Masahiro Kono (The University of Tokyo), both dated December 2026, version 1.0.0.
+[![Lean 4.19.0](https://img.shields.io/badge/Lean-4.19.0-4169A1)](lean-toolchain) [![Code licensed under MIT](https://img.shields.io/badge/Code-MIT-27744B)](LICENSE) [![Papers licensed under CC BY 4.0](https://img.shields.io/badge/Papers-CC%20BY%204.0-815091)](papers/LICENSE.md)
 
-| Preprint | Manuscript | Source |
-|---|---|---|
-| *Who splits the heap? A three-value theorem and an inverse digit theorem* | [PDF](papers/games/paper.pdf) | [LaTeX](papers/games/main.tex) |
-| *Greedy K-sum-free sets: a classification of the two-square model* | [PDF](papers/squares/paper.pdf) | [LaTeX](papers/squares/main.tex) |
+This project contains Lean 4 proofs for **all 36 numbered results** in two preprints by Masahiro Kono (The University of Tokyo). The [theorem guide](THEOREMS.md) maps each result to its Lean declarations and explains the scope of the proofs.
 
-Each manuscript is self-contained. To typeset a paper, run `tectonic main.tex` in its directory under `papers/`. The Lean proofs build independently of the manuscripts.
+| Preprint | Zenodo | Files |
+|:---|:---|:---|
+| *Who splits the heap? A three-value theorem and an inverse digit theorem* | [![Games DOI 10.5281/zenodo.25673747](https://zenodo.org/badge/DOI/10.5281/zenodo.25673747.svg)](https://doi.org/10.5281/zenodo.25673747) | [PDF](papers/games/paper.pdf) · [LaTeX](papers/games/main.tex) |
+| *Greedy K-sum-free sets: a classification of the two-square model* | [![Squares DOI 10.5281/zenodo.25673800](https://zenodo.org/badge/DOI/10.5281/zenodo.25673800.svg)](https://doi.org/10.5281/zenodo.25673800) | [PDF](papers/squares/paper.pdf) · [LaTeX](papers/squares/main.tex) |
 
-The source files contain proofs corresponding to the **15 numbered results on heap splitting** and the **21 numbered results on two-square sets**. The [statement guide](THEOREMS.md) gives the assumptions, theorem names and scope. Examples, experimental archives, unnumbered estimates and the exposition as a whole are outside this coverage claim.
+[Reproduce the checks](#reproduce-the-checks) · [Inspect the axiom report](axioms.txt) · [Cite the papers](papers/references.bib)
 
-The project also covers the deletion game in Section 4 of the heap paper and two general tests for periodic sets in Section 2 of the second paper.
+The 15 results in the first paper and the 21 in the second include the main classification theorems. The project also covers the deletion game in Section 4 of the first paper and two general tests for periodic sets in Section 2 of the second. The count excludes examples, experimental archives and unnumbered estimates.
+
+Both preprints are version 1.0.0, published on Zenodo on December 27, 2026. Each manuscript is self-contained. To typeset one, run `tectonic main.tex` in its directory under `papers/`. The Lean proofs build independently of the manuscripts.
 
 ## Main results
 
@@ -89,7 +91,9 @@ These 49 additional checks (20, 20 and 9 respectively) are separate from the 483
 
 ## Credits and citation
 
-See [CITATION.cff](CITATION.cff) for this software snapshot. Its version is independent of the manuscript versions. OpenAI Codex assisted with mathematical reasoning, Lean proofs, documentation and verification. Anthropic Claude assisted with auditing the results and formalizing Lemma 5.1 of the first paper and the collision lengths of Proposition 8.1 of the second paper. The papers disclose the use of Google Gemini for English editing.
+Use [the BibTeX entries](papers/references.bib) to cite the preprints. For the Lean software, see [CITATION.cff](CITATION.cff). The two Zenodo DOIs identify the papers. The software has its own version number.
+
+OpenAI Codex assisted with mathematical reasoning, Lean proofs, documentation and verification. Anthropic Claude assisted with auditing the results and formalizing Lemma 5.1 of the first paper and the collision lengths of Proposition 8.1 of the second paper. The papers disclose the use of Google Gemini for English editing.
 
 ## License
 
