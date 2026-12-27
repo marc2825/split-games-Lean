@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Please cite this software and the corresponding mathematical preprint."
+type: software
+title: "Lean proofs for heap splitting and two-square sumsets"
+authors:
+  - family-names: "Kono"
+    given-names: "Masahiro"
+    affiliation: "The University of Tokyo"
+version: "1.0.0-rc.5"
+abstract: "Lean 4 proofs of the heap splitting theorems for two protocols, the inverse digit and prefix criteria, and the classification of greedy sum-free sets in the two-square model, with extremal and finite classifications, the deletion game, and the two-interval criterion."
+keywords:
+  - Lean 4
+  - formal verification
+  - combinatorial games
+  - additive combinatorics

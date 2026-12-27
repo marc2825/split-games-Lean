@@ -1,0 +1,260 @@
+name = "audit"
+version = "1.0.0-rc.5"
+defaultTargets = ["Audit", "Mover", "Digits", "DigitSumsets", "Carry", "CarryBounds", "SafeCarries", "ZeroBlocks", "ActiveRules", "Coverage", "Supply", "InverseBinary", "Prefix", "Sharpness", "Greedy", "Stone", "Periodic", "Squares", "ThirdBranch", "Unbounded", "Endpoints", "FixedArity", "Physical", "ShortTest", "ShortSharp", "Disjunctive", "Ternary", "FirstChange", "Residues", "BoxTest", "Rows", "TagSums", "Tags", "Criteria", "Gaps", "LeastPeriod", "Distinct", "ResidueCount", "Starts", "Runs", "Recovery", "Isolated", "PartA", "Seam", "SeamEnds", "LongSums", "Edges", "SecondPoint", "RowSums", "Required", "Layout", "ExcludeM", "Bands", "Sweep", "Bridges", "BaseBand", "UpperSweep", "ActiveBands", "ConsecutiveBands", "FinalBand", "AllHoles", "ForcedSpacing", "PartB", "Rays", "SharpCutoff", "Maxima", "Rank", "Extremal", "Five", "Flags", "SmallTable", "Subcubes", "SmallProof", "Histogram", "SmallTests", "SmallSound", "Through16", "Thresholds", "KeepOne", "IntervalSums", "StripPeriod", "TwoIntervals", "StripThresholds", "PeriodicTools"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "c44e0c8ee63ca166450922a373c7409c5d26b00b"
+
+[[lean_lib]]
+name = "Audit"
+
+[[lean_lib]]
+name = "Mover"
+
+[[lean_lib]]
+name = "Digits"
+
+[[lean_lib]]
+name = "DigitSumsets"
+
+[[lean_lib]]
+name = "Carry"
+
+[[lean_lib]]
+name = "CarryBounds"
+
+[[lean_lib]]
+name = "SafeCarries"
+
+[[lean_lib]]
+name = "ZeroBlocks"
+
+[[lean_lib]]
+name = "ActiveRules"
+
+[[lean_lib]]
+name = "Coverage"
+
+[[lean_lib]]
+name = "Supply"
+
+[[lean_lib]]
+name = "InverseBinary"
+
+[[lean_lib]]
+name = "Prefix"
+
+[[lean_lib]]
+name = "Sharpness"
+
+[[lean_lib]]
+name = "Greedy"
+
+[[lean_lib]]
+name = "Stone"
+
+[[lean_lib]]
+name = "Periodic"
+
+[[lean_lib]]
+name = "Squares"
+
+[[lean_lib]]
+name = "ThirdBranch"
+
+[[lean_lib]]
+name = "Unbounded"
+
+[[lean_lib]]
+name = "Endpoints"
+
+[[lean_lib]]
+name = "FixedArity"
+
+[[lean_lib]]
+name = "Physical"
+
+[[lean_lib]]
+name = "ShortTest"
+
+[[lean_lib]]
+name = "ShortSharp"
+
+[[lean_lib]]
+name = "Disjunctive"
+
+[[lean_lib]]
+name = "Ternary"
+
+[[lean_lib]]
+name = "FirstChange"
+
+[[lean_lib]]
+name = "Residues"
+
+[[lean_lib]]
+name = "BoxTest"
+
+[[lean_lib]]
+name = "Rows"
+
+[[lean_lib]]
+name = "TagSums"
+
+[[lean_lib]]
+name = "Tags"
+
+[[lean_lib]]
+name = "Criteria"
+
+[[lean_lib]]
+name = "Gaps"
+
+[[lean_lib]]
+name = "LeastPeriod"
+
+[[lean_lib]]
+name = "Distinct"
+
+[[lean_lib]]
+name = "ResidueCount"
+
+[[lean_lib]]
+name = "Starts"
+
+[[lean_lib]]
+name = "Runs"
+
+[[lean_lib]]
+name = "Recovery"
+
+[[lean_lib]]
+name = "Isolated"
+
+[[lean_lib]]
+name = "PartA"
+
+[[lean_lib]]
+name = "Seam"
+
+[[lean_lib]]
+name = "SeamEnds"
+
+[[lean_lib]]
+name = "LongSums"
+
+[[lean_lib]]
+name = "Edges"
+
+[[lean_lib]]
+name = "SecondPoint"
+
+[[lean_lib]]
+name = "RowSums"
+
+[[lean_lib]]
+name = "Required"
+
+[[lean_lib]]
+name = "Layout"
+
+[[lean_lib]]
+name = "ExcludeM"
+
+[[lean_lib]]
+name = "Bands"
+
+[[lean_lib]]
+name = "Sweep"
+
+[[lean_lib]]
+name = "Bridges"
+
+[[lean_lib]]
+name = "BaseBand"
+
+[[lean_lib]]
+name = "UpperSweep"
+
+[[lean_lib]]
+name = "ActiveBands"
+
+[[lean_lib]]
+name = "ConsecutiveBands"
+
+[[lean_lib]]
+name = "FinalBand"
+
+[[lean_lib]]
+name = "AllHoles"
+
+[[lean_lib]]
+name = "ForcedSpacing"
+
+[[lean_lib]]
+name = "PartB"
+
+[[lean_lib]]
+name = "Rays"
+
+[[lean_lib]]
+name = "SharpCutoff"
+
+[[lean_lib]]
+name = "Maxima"
+
+[[lean_lib]]
+name = "Rank"
+
+[[lean_lib]]
+name = "Extremal"
+
+[[lean_lib]]
+name = "Five"
+
+[[lean_lib]]
+name = "Flags"
+
+[[lean_lib]]
+name = "SmallTable"
+
+[[lean_lib]]
+name = "Subcubes"
+
+[[lean_lib]]
+name = "SmallProof"
+
+[[lean_lib]]
+name = "Histogram"
+
+[[lean_lib]]
+name = "SmallTests"
+
+[[lean_lib]]
+name = "SmallSound"
+
+[[lean_lib]]
+name = "Through16"
+
+[[lean_lib]]
+name = "Thresholds"
+
+[[lean_lib]]
+name = "KeepOne"
+
+[[lean_lib]]
+name = "IntervalSums"
+
+[[lean_lib]]
+name = "StripPeriod"
+
+[[lean_lib]]
+name = "TwoIntervals"
+
+[[lean_lib]]
+name = "StripThresholds"
+
+[[lean_lib]]
+name = "PeriodicTools"
